@@ -1,0 +1,22 @@
+{
+  "name": "SparkPro Electrical Services",
+  "short_name": "SparkPro",
+  "description": "Concept project prototype for a Manchester electrical services business, built by TechPock.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#10243A",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

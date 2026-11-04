@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Concept project prototype — frontend only
+Sitemap: https://sparkpro-electrical.example.com/sitemap.xml
