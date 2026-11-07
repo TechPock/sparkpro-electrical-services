@@ -102,7 +102,7 @@ export default function Footer() {
               Get in touch
             </h3>
             <ul className="mt-4 space-y-3 text-[0.87rem] text-white/60">
-              <li>
+              <li className="block">
                 <a
                   href={`tel:${site.phone.replace(/\s/g, '')}`}
                   className="inline-flex items-center gap-2 transition-colors hover:text-white"
@@ -111,7 +111,7 @@ export default function Footer() {
                   {site.phone}
                 </a>
               </li>
-              <li>
+              <li className="block">
                 <a
                   href={`mailto:${site.email}`}
                   className="inline-flex items-center gap-2 break-all transition-colors hover:text-white"
@@ -120,11 +120,11 @@ export default function Footer() {
                   {site.email}
                 </a>
               </li>
-              <li className="inline-flex items-start gap-2">
+              <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-spark-400" aria-hidden="true" />
-                Manchester, United Kingdom
+                <span>Manchester, United Kingdom</span>
               </li>
-              <li className="inline-flex items-start gap-2">
+              <li className="flex items-start gap-2">
                 <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-spark-400" aria-hidden="true" />
                 <span>
                   Mon–Fri 8am–6pm

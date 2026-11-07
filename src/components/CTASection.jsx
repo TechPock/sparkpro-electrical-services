@@ -38,14 +38,25 @@ export default function CTASection({
               </span>
               <h2 className="mt-5 text-display-sm text-white sm:text-[2.6rem]">{title}</h2>
               <p className="mx-auto mt-4 max-w-xl text-[0.98rem] leading-relaxed text-white/70">{description}</p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Button to={primaryTo} variant="accent" size="lg" withArrow>
+              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+                <Button
+                  to={primaryTo}
+                  variant="accent"
+                  size="lg"
+                  withArrow
+                  className="h-14 w-full justify-center px-6 sm:w-[15.5rem]"
+                >
                   {primaryLabel}
                 </Button>
                 {showPhone && (
-                  <Button href={`tel:${site.phone.replace(/\s/g, '')}`} variant="ghostLight" size="lg">
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    {site.phone}
+                  <Button
+                    href={`tel:${site.phone.replace(/\s/g, '')}`}
+                    variant="ghostLight"
+                    size="lg"
+                    className="h-14 w-full justify-center px-6 sm:w-[15.5rem]"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{site.phone}</span>
                   </Button>
                 )}
               </div>

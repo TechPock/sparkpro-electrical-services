@@ -1,4 +1,11 @@
-# SparkPro Electrical Services — Concept Project Prototype
+# sparkpro-electrical-services
+
+A modern, responsive electrical services website concept prototype developed by the TechPock team
+using React.js, JavaScript, and Tailwind CSS.
+
+---
+
+## SparkPro Electrical Services — Concept Project Prototype
 
 A complete, responsive and interactive **frontend** for a UK (Manchester) electrical services
 business, built as a TechPock concept project prototype.
@@ -24,6 +31,8 @@ business, built as a TechPock concept project prototype.
 | Routing | React Router 6 (`react-router-dom`) |
 | Icons | `lucide-react` |
 | Typography | Manrope (bundled locally via `@fontsource-variable/manrope`) |
+| Images | AVIF + WebP derivatives with `srcset`/`sizes` and intrinsic dimensions (`scripts/optimise-images.py`) |
+| SEO | Per-route canonical + `og:url`; `robots.txt` / `sitemap.xml` generated from `VITE_SITE_URL` |
 | Animation | CSS transitions/keyframes + a small `IntersectionObserver` reveal hook (no animation library) |
 
 ---
@@ -46,6 +55,33 @@ npm run preview
 
 Requirements: Node.js 18+ and npm 9+.
 
+### Environment variables
+
+Copy `.env.example` to `.env`:
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_CONTACT_ENDPOINT` | Optional. Empty keeps the Phase 1 demo form (nothing sent). Set to `/api/contact` to enable server-side Resend delivery — requires lead approval and the server-side keys below. |
+| `VITE_SITE_URL` | Canonical base domain used for `<link rel="canonical">`, `og:url`, `robots.txt` and `sitemap.xml`. Left empty it falls back to the current origin / relative paths — no domain is hardcoded anywhere. The approved production domain is supplied by the project lead. |
+
+### Contact form modes
+
+| Mode | How | Sends email? |
+| --- | --- | --- |
+| Demo (default) | `VITE_CONTACT_ENDPOINT` empty | No — simulated delay + demo confirmation, nothing stored |
+| Live | `VITE_CONTACT_ENDPOINT=/api/contact` | Yes — `api/contact.js` sends via the Resend REST API |
+
+Server-side keys for live mode (never exposed to the browser): `RESEND_API_KEY`,
+`CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`. Without them the handler returns `501` and the site keeps its
+demo behaviour. Enabling live delivery is a Phase 2 scope decision for the project lead.
+
+### Image pipeline
+
+```bash
+pip install pillow pillow-avif-plugin
+python3 scripts/optimise-images.py     # regenerates public/images/opt + src/data/imageMeta.js
+```
+
 ---
 
 ## 3. Project structure
@@ -64,6 +100,7 @@ sparkpro/
 │  └─ sitemap.xml
 ├─ src/
 │  ├─ components/             # Reusable UI components
+│  │  ├─ ResponsiveImage.jsx  # <picture> AVIF/WebP/JPEG + srcset + dimensions
 │  │  ├─ Layout.jsx           # Header + main + Footer shell
 │  │  ├─ Header.jsx           # Desktop nav, utility bar, mobile drawer
 │  │  ├─ Footer.jsx           # Brand, nav, services, contact, disclosure
@@ -86,7 +123,9 @@ sparkpro/
 │  │  ├─ services.js          # Local service data (6 services, powers detail pages)
 │  │  └─ site.js              # Business info, nav, values, team, testimonials, FAQs
 │  ├─ hooks/
-│  │  └─ useDocumentMeta.js   # Per-page title/description/OG tags
+│  │  └─ useDocumentMeta.js   # Per-page title/description/canonical/OG/robots
+│  ├─ lib/
+│  │  └─ seo.js               # Configurable canonical base + absolute URL helpers
 │  ├─ pages/
 │  │  ├─ Home.jsx
 │  │  ├─ About.jsx
@@ -98,6 +137,10 @@ sparkpro/
 │  ├─ App.jsx                 # Route definitions
 │  ├─ main.jsx                # App entry + BrowserRouter
 │  └─ index.css               # Tailwind layers, design tokens, animations
+├─ api/contact.js             # Optional serverless enquiry handler (Resend REST API)
+├─ seo/routes.json            # Sitemap route source
+├─ scripts/optimise-images.py # WebP/AVIF derivative pipeline
+├─ .env.example               # Documents VITE_SITE_URL
 ├─ index.html                 # Base metadata + Open Graph + icons
 ├─ tailwind.config.js         # Brand palette, type scale, keyframes
 ├─ vite.config.js
@@ -167,13 +210,15 @@ key benefits, process, service-specific FAQs and related services — with uniqu
 
 ## 7. SEO & website essentials
 
-- Unique `<title>` and meta description per page (`useDocumentMeta`).
-- Open Graph + Twitter card metadata in `index.html` and per page.
+- Unique `<title>`, meta description, **canonical URL** and **`og:url`** per route (`useDocumentMeta`).
+- Canonical base domain configurable via `VITE_SITE_URL` — no production domain is hardcoded.
+- Open Graph + Twitter card metadata in `index.html` and per page (absolute image URLs).
 - Semantic heading hierarchy (single `h1` per page), descriptive image `alt` text.
 - `favicon.ico`, `icon.svg`, Apple touch icon, PWA manifest.
-- `robots.txt` and `sitemap.xml`.
-- Custom 404 page for unknown routes.
-- Lazy-loaded imagery below the fold, `fetchPriority="high"` on the hero image.
+- `robots.txt` and `sitemap.xml` generated at build time from `seo/routes.json` + `VITE_SITE_URL`.
+- Custom 404 page, marked `noindex, follow`.
+- Responsive AVIF/WebP imagery with `srcset`/`sizes` and intrinsic dimensions (no layout shift);
+  hero image eager + high priority, everything below the fold lazy.
 
 ---
 
@@ -184,7 +229,11 @@ key benefits, process, service-specific FAQs and related services — with uniqu
 - All business details, testimonials, team profiles, figures and the service-area map are
   illustrative placeholders created for this prototype.
 - Imagery is AI-generated/stock-style placeholder photography for demonstration purposes.
+- `VITE_SITE_URL` is empty until the approved domain is provided; sitemap/canonical then use relative
+  or current-origin URLs.
 - A future phase would add a real enquiry endpoint, spam protection and analytics.
+
+See [`FEEDBACK-CHANGES.md`](FEEDBACK-CHANGES.md) for the review-response changelog.
 
 ---
 

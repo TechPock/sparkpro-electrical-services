@@ -129,18 +129,21 @@ export const team = [
     name: 'Ayesha Nadeem',
     role: 'Frontend Developer — TechPock',
     image: '/images/team-1.jpg',
+    imageAlt: 'Ayesha Nadeem, frontend developer, standing in a workshop in a navy polo shirt',
     bio: 'Built the SparkPro brand assets, design system and every page in this prototype, working from the TechPock concept project brief.',
   },
   {
     name: 'Mubeen Islam',
     role: 'Project Lead & Reviewer — TechPock',
     image: '/images/team-2.jpg',
+    imageAlt: 'Mubeen Islam, project lead, holding a voltage tester in a navy polo shirt',
     bio: 'Prepared the concept brief, reviewed the frontend build and manages deployment for approved TechPock projects.',
   },
   {
     name: 'Illustrative Electrician',
     role: 'Lead Electrician — sample profile',
     image: '/images/hero-electrician.jpg',
+    imageAlt: 'Illustrative lead electrician in a navy uniform holding test equipment in a kitchen',
     bio: 'Stands in for the kind of experienced electrician the brand is written for: methodical testing and clear customer explanations.',
   },
 ]

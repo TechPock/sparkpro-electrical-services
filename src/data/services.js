@@ -18,6 +18,8 @@ export const services = [
     tagline: 'New wiring, sockets and circuits done properly',
     icon: Cable,
     image: '/images/service-installation.jpg',
+    imageAlt:
+      "Electrician's hands connecting new white socket outlets into a freshly plastered wall",
     short:
       'New sockets, circuits, extensions and full rewires planned around how you actually use your space.',
     intro:
@@ -85,6 +87,8 @@ export const services = [
     tagline: 'Faults found, fixed and explained',
     icon: Wrench,
     image: '/images/service-repairs.jpg',
+    imageAlt:
+      'Electrician kneeling to repair a wall socket with a multimeter in a warm-lit living room',
     short:
       'Diagnosing and repairing faulty sockets, switches, lights and circuits without guesswork.',
     intro:
@@ -152,6 +156,8 @@ export const services = [
     tagline: 'Considered lighting for every room',
     icon: Lightbulb,
     image: '/images/service-lighting.jpg',
+    imageAlt:
+      'Warm LED pendant and recessed ceiling lights installed in a modern living room',
     short:
       'Indoor and outdoor lighting designed around the room, the mood and the way you live.',
     intro:
@@ -219,6 +225,8 @@ export const services = [
     tagline: 'Safer circuits, clearer protection',
     icon: CircuitBoard,
     image: '/images/service-fuseboard.jpg',
+    imageAlt:
+      'New white consumer unit with labelled circuit breakers being fitted in a utility room',
     short:
       'Replacing old wiring fuses with modern consumer units and correctly rated protection.',
     intro:
@@ -286,6 +294,8 @@ export const services = [
     tagline: 'Know the real condition of your wiring',
     icon: ClipboardCheck,
     image: '/images/service-inspection.jpg',
+    imageAlt:
+      'Electrician testing a distribution board with a multimeter and test certificate beside it',
     short:
       'Condition reports and periodic testing that show exactly where your installation stands.',
     intro:
@@ -353,6 +363,8 @@ export const services = [
     tagline: 'When the power goes, we pick up',
     icon: Siren,
     image: '/images/service-emergency.jpg',
+    imageAlt:
+      'Electrician with a head torch arriving at a home at dusk to restore power',
     short:
       'Urgent help for power loss, tripping circuits, burning smells and exposed wiring.',
     intro:

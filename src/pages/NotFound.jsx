@@ -10,6 +10,7 @@ export default function NotFound() {
     title: 'Page Not Found (404) | SparkPro Electrical Services',
     description:
       'The page you were looking for could not be found. Return to the SparkPro Electrical Services homepage or browse the services.',
+    noindex: true,
   })
 
   return (

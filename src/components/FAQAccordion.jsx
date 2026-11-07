@@ -1,8 +1,60 @@
-import { useState, useId } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { Plus } from 'lucide-react'
 
+const DURATION = 340
+const EASING = 'cubic-bezier(0.42, 0, 0.58, 1)'
+
 /**
- * Accessible FAQ accordion: buttons + aria-expanded + region panels.
+ * Animated panel.
+ *
+ * Animates a real pixel height (measured from the content) instead of
+ * `0fr → 1fr`, so the motion is perfectly even from the first frame to the
+ * last. Also animates opacity so text fades in rather than snapping.
+ */
+function Panel({ id, labelledBy, open, children }) {
+  const innerRef = useRef(null)
+  const [contentHeight, setContentHeight] = useState(0)
+
+  useEffect(() => {
+    const element = innerRef.current
+    if (!element) return
+
+    const measure = () => setContentHeight(element.scrollHeight)
+    measure()
+
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div
+      id={id}
+      role="region"
+      aria-labelledby={labelledBy}
+      aria-hidden={!open}
+      style={{
+        height: open ? contentHeight : 0,
+        opacity: open ? 1 : 0,
+        transition: `height ${DURATION}ms ${EASING}, opacity ${DURATION}ms ${EASING}`,
+        overflow: 'hidden',
+        willChange: 'height',
+      }}
+      className="motion-reduce:transition-none"
+    >
+      <div ref={innerRef}>{children}</div>
+    </div>
+  )
+}
+
+/**
+ * Accessible FAQ accordion with a smooth open/close animation.
+ *
+ * - pixel-accurate height animation (no snap, no hard-coded max-height)
+ * - content is re-measured on resize / font load via ResizeObserver
+ * - keyboard accessible: real buttons with aria-expanded / aria-controls
+ * - respects prefers-reduced-motion
  */
 export default function FAQAccordion({ items = [], defaultOpen = 0 }) {
   const [openIndex, setOpenIndex] = useState(defaultOpen)
@@ -20,7 +72,10 @@ export default function FAQAccordion({ items = [], defaultOpen = 0 }) {
         const buttonId = `${baseId}-button-${index}`
 
         return (
-          <div key={item.q} className={isOpen ? 'bg-electric-50/40' : 'bg-white'}>
+          <div
+            key={item.q}
+            className={`transition-colors duration-500 ${isOpen ? 'bg-electric-50/40' : 'bg-white'}`}
+          >
             <h3>
               <button
                 id={buttonId}
@@ -28,14 +83,14 @@ export default function FAQAccordion({ items = [], defaultOpen = 0 }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(index)}
-                className="flex w-full items-start justify-between gap-4 px-5 py-5 text-left transition-colors hover:bg-electric-50/50 sm:px-6"
+                className="group flex w-full items-start justify-between gap-4 px-5 py-5 text-left transition-colors duration-300 hover:bg-electric-50/50 sm:px-6"
               >
                 <span className="text-[0.97rem] font-bold text-navy-800">{item.q}</span>
                 <span
-                  className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                  className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
                     isOpen
                       ? 'rotate-45 border-electric-500 bg-electric-500 text-white'
-                      : 'border-navy-200 text-navy-500'
+                      : 'border-navy-200 text-navy-500 group-hover:border-electric-400 group-hover:text-electric-500'
                   }`}
                   aria-hidden="true"
                 >
@@ -43,15 +98,12 @@ export default function FAQAccordion({ items = [], defaultOpen = 0 }) {
                 </span>
               </button>
             </h3>
-            <div
-              id={panelId}
-              role="region"
-              aria-labelledby={buttonId}
-              hidden={!isOpen}
-              className="px-5 pb-5 sm:px-6"
-            >
-              <p className="max-w-3xl text-[0.92rem] leading-relaxed text-charcoal/70">{item.a}</p>
-            </div>
+
+            <Panel id={panelId} labelledBy={buttonId} open={isOpen}>
+              <p className="max-w-3xl px-5 pb-5 text-[0.92rem] leading-relaxed text-charcoal/70 sm:px-6">
+                {item.a}
+              </p>
+            </Panel>
           </div>
         )
       })}

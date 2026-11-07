@@ -15,6 +15,7 @@ import Button from '../components/Button'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import ServiceGrid from '../components/ServiceGrid'
+import ResponsiveImage from '../components/ResponsiveImage'
 import FeatureCard from '../components/FeatureCard'
 import TestimonialCard from '../components/TestimonialCard'
 import CTASection from '../components/CTASection'
@@ -42,7 +43,7 @@ export default function Home() {
   return (
     <>
       {/* ============================= HERO ============================= */}
-      <section className="relative overflow-hidden bg-navy-900 pb-24 sm:pb-28">
+      <section className="relative flex flex-col justify-center overflow-hidden bg-navy-900 pb-24 sm:pb-28 lg:min-h-[calc(100vh-7.25rem)] lg:pb-24">
         <div className="absolute inset-0 grid-pattern opacity-[0.35]" aria-hidden="true" />
         <div
           className="aurora-blob absolute -left-32 -top-24 h-[26rem] w-[26rem] rounded-full bg-electric-600/35 blur-[100px]"
@@ -54,8 +55,8 @@ export default function Home() {
           aria-hidden="true"
         />
 
-        <div className="container-page relative">
-          <div className="grid items-center gap-12 pb-16 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24 lg:pt-16">
+        <div className="container-page relative w-full">
+          <div className="grid items-center gap-12 pb-16 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-0 lg:pt-0">
             {/* Copy */}
             <div>
               <Reveal>
@@ -69,7 +70,7 @@ export default function Home() {
               </Reveal>
 
               <Reveal delay={90}>
-                <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-white sm:text-[3.4rem] lg:text-[3.9rem]">
+                <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-white sm:text-[3.4rem] lg:mt-5 lg:text-[clamp(2.5rem,3.9vw,3.5rem)]">
                   Reliable electrical services for your{' '}
                   <span className="relative inline-block">
                     <span className="relative z-10 text-spark-400">home &amp; business</span>
@@ -93,7 +94,7 @@ export default function Home() {
               </Reveal>
 
               <Reveal delay={160}>
-                <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-white/70">
+                <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-white/70 lg:mt-5 lg:text-[0.98rem]">
                   From a single socket to a full installation, SparkPro presents a modern, safety-first
                   approach to electrical work — clear quotes, tidy jobs and plain-English advice for
                   homeowners, landlords and small businesses.
@@ -101,7 +102,7 @@ export default function Home() {
               </Reveal>
 
               <Reveal delay={230}>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center lg:mt-7">
                   <Button to="/contact" variant="accent" size="lg" withArrow>
                     Request a Quote
                   </Button>
@@ -112,7 +113,7 @@ export default function Home() {
               </Reveal>
 
               <Reveal delay={300}>
-                <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-white/10 pt-7">
+                <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-white/10 pt-7 lg:mt-8 lg:pt-6">
                   {[
                     { icon: ShieldCheck, label: 'Safety-first working' },
                     { icon: Clock3, label: 'Clear arrival windows' },
@@ -138,12 +139,12 @@ export default function Home() {
                   aria-hidden="true"
                 />
                 <div className="relative overflow-hidden rounded-[1.75rem] border border-white/12 bg-white/5 shadow-2xl">
-                  <img
-                    src="/images/hero-electrician.jpg"
-                    alt="Illustrative photograph of an electrician in a modern kitchen holding test equipment"
-                    className="h-[340px] w-full object-cover object-[center_18%] sm:h-[420px] lg:h-[478px]"
-                    fetchpriority="high"
-                    decoding="async"
+                  <ResponsiveImage
+                    name="hero-electrician"
+                    alt="Electrician in a navy uniform holding a voltage tester in a modern fitted kitchen"
+                    sizes="(min-width: 1024px) 44vw, (min-width: 640px) 90vw, 100vw"
+                    priority
+                    className="h-[340px] w-full object-cover object-[center_18%] sm:h-[420px] lg:h-[clamp(320px,52vh,440px)]"
                   />
                   <div
                     className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/10 to-transparent"
@@ -187,7 +188,7 @@ export default function Home() {
                 </div>
 
                 {/* Floating stat chip */}
-                <div className="absolute -bottom-6 -left-2 hidden animate-float rounded-2xl border border-navy-100 bg-white p-4 shadow-card sm:block">
+                <div className="absolute -left-5 top-[42%] hidden animate-float rounded-2xl border border-navy-100 bg-white p-4 shadow-card xl:block">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-spark-100 text-navy-800">
                       <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -205,18 +206,24 @@ export default function Home() {
 
       </section>
 
-      {/* Overlapping trust bar */}
+      {/* Overlapping trust bar — segmented cells (Issue 3) */}
       <div className="container-page relative z-10 -mt-16 sm:-mt-20">
-        <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-card sm:p-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-card">
+          <div className="grid divide-y divide-navy-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
             {trustHighlights.map((item, index) => (
-              <Reveal key={item.title} delay={index * 70}>
-                <div className="group flex items-start gap-3">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-electric-50 text-electric-600 ring-1 ring-electric/10 transition-all duration-300 group-hover:bg-electric-500 group-hover:text-white">
+              <Reveal key={item.title} delay={index * 70} className="h-full">
+                <div
+                  className={`group flex h-full items-start gap-3 p-5 transition-colors duration-300 hover:bg-electric-50/40 sm:p-6 ${
+                    index > 0 ? 'lg:border-l lg:border-navy-100' : ''
+                  } ${index % 2 === 1 ? 'sm:border-l sm:border-navy-100' : ''} ${
+                    index >= 2 ? 'sm:border-t sm:border-navy-100' : ''
+                  }`}
+                >
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-electric-50 text-electric-600 ring-1 ring-electric/10 transition-all duration-300 group-hover:bg-electric-500 group-hover:text-white">
                     <Icon name={item.icon} className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
                   </span>
-                  <div>
-                    <p className="text-[0.88rem] font-bold text-navy-800">{item.title}</p>
+                  <div className="min-w-0">
+                    <p className="text-[0.88rem] font-bold leading-snug text-navy-800">{item.title}</p>
                     <p className="mt-1 text-[0.78rem] leading-snug text-charcoal/60">{item.text}</p>
                   </div>
                 </div>
@@ -254,11 +261,10 @@ export default function Home() {
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <Reveal className="relative">
               <div className="relative overflow-hidden rounded-[1.75rem]">
-                <img
-                  src="/images/service-inspection.jpg"
-                  alt="Illustrative photograph of an electrician testing a consumer unit during an inspection"
-                  loading="lazy"
-                  decoding="async"
+                <ResponsiveImage
+                  name="service-inspection"
+                  alt="Electrician testing a consumer unit during an electrical inspection"
+                  sizes="(min-width: 1024px) 560px, 92vw"
                   className="h-[360px] w-full object-cover object-center sm:h-[440px]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-950/60 to-transparent" aria-hidden="true" />

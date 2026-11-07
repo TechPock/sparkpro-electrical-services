@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Loader2 } from 'lucide-react'
 
 const base =
-  'group relative inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70'
+  'group relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold leading-none transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70'
 
 const sizes = {
   sm: 'px-4 py-2 text-[0.82rem]',
@@ -38,7 +38,8 @@ export default function Button({
   const content = (
     <>
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-      <span>{children}</span>
+      {/* inline-flex keeps an icon and its label on one baseline row */}
+      <span className="inline-flex items-center gap-2 whitespace-nowrap">{children}</span>
       {withArrow && !loading && (
         <ArrowRight
           className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"

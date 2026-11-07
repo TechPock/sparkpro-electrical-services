@@ -1,0 +1,15 @@
+{
+  "routes": [
+    { "path": "/", "priority": "1.0", "changefreq": "monthly" },
+    { "path": "/about", "priority": "0.8", "changefreq": "monthly" },
+    { "path": "/services", "priority": "0.9", "changefreq": "monthly" },
+    { "path": "/services/electrical-installation", "priority": "0.8", "changefreq": "monthly" },
+    { "path": "/services/electrical-repairs", "priority": "0.8", "changefreq": "monthly" },
+    { "path": "/services/lighting-installation", "priority": "0.8", "changefreq": "monthly" },
+    { "path": "/services/fuse-board-upgrades", "priority": "0.8", "changefreq": "monthly" },
+    { "path": "/services/electrical-inspection-testing", "priority": "0.8", "changefreq": "monthly" },
+    { "path": "/services/emergency-electrical-services", "priority": "0.8", "changefreq": "monthly" },
+    { "path": "/contact", "priority": "0.9", "changefreq": "monthly" },
+    { "path": "/privacy-policy", "priority": "0.3", "changefreq": "yearly" }
+  ]
+}

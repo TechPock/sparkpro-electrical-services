@@ -6,6 +6,7 @@ import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import FeatureCard from '../components/FeatureCard'
 import CTASection from '../components/CTASection'
+import ResponsiveImage from '../components/ResponsiveImage'
 import Button from '../components/Button'
 import useDocumentMeta from '../hooks/useDocumentMeta'
 import { values, team } from '../data/site'
@@ -60,11 +61,10 @@ export default function About() {
             <Reveal>
               <div className="relative">
                 <div className="overflow-hidden rounded-[1.75rem] border border-navy-100 shadow-card">
-                  <img
-                    src="/images/hero-electrician.jpg"
-                    alt="Illustrative photograph of an electrician in a modern kitchen holding test equipment"
-                    loading="lazy"
-                    decoding="async"
+                  <ResponsiveImage
+                    name="hero-electrician"
+                    alt="Electrician in a navy uniform holding a voltage tester in a modern fitted kitchen"
+                    sizes="(min-width: 1024px) 560px, 92vw"
                     className="h-[340px] w-full object-cover object-center sm:h-[430px]"
                   />
                 </div>
@@ -227,11 +227,10 @@ export default function About() {
               <Reveal key={member.name} delay={index * 90}>
                 <article className="card card-hover group h-full overflow-hidden">
                   <div className="relative aspect-[4/3.4] overflow-hidden bg-navy-100">
-                    <img
-                      src={member.image}
-                      alt={`${member.name} — illustrative team profile photograph`}
-                      loading="lazy"
-                      decoding="async"
+                    <ResponsiveImage
+                      name={member.image.replace('/images/', '').replace('.jpg', '')}
+                      alt={member.imageAlt}
+                      sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 92vw"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" />

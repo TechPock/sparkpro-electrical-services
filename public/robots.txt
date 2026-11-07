@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 
 # Concept project prototype — frontend only
-Sitemap: https://sparkpro-electrical.example.com/sitemap.xml
+# Production sitemap URL is generated at build time from VITE_SITE_URL.
+Sitemap: /sitemap.xml

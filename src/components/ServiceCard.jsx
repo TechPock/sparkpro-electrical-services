@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
+import ResponsiveImage from './ResponsiveImage'
 
 export default function ServiceCard({ service, index = 0 }) {
   const IconComponent = service.icon
@@ -10,11 +11,11 @@ export default function ServiceCard({ service, index = 0 }) {
       className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-soft transition-all duration-400 hover:-translate-y-1.5 hover:border-electric/30 hover:shadow-card"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-navy-100">
-        <img
-          src={service.image}
-          alt={`${service.title} — illustrative electrical work image`}
-          loading={index > 2 ? 'lazy' : 'eager'}
-          decoding="async"
+        <ResponsiveImage
+          name={service.image.replace('/images/', '').replace('.jpg', '')}
+          alt={service.imageAlt}
+          sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 92vw"
+          priority={index === 0}
           className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-900/55 via-navy-900/5 to-transparent" />

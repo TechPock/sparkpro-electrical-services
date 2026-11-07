@@ -21,6 +21,7 @@ import useDocumentMeta from '../hooks/useDocumentMeta'
 import FAQAccordion from '../components/FAQAccordion'
 import { site, generalFaqs } from '../data/site'
 import { services } from '../data/services'
+import { submitEnquiry, isLiveDeliveryConfigured } from '../lib/contactEndpoint'
 
 const initialValues = {
   fullName: '',
@@ -85,6 +86,7 @@ export default function Contact() {
   const [touched, setTouched] = useState({})
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
   const [simulateError, setSimulateError] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target
@@ -107,6 +109,9 @@ export default function Contact() {
   const handleSubmit = async (event) => {
     event.preventDefault()
 
+    // Hardening: ignore extra submits while one is already processing
+    if (status === 'submitting') return
+
     const nextErrors = {}
     fieldOrder.forEach((field) => {
       const message = validateField(field, values)
@@ -127,15 +132,12 @@ export default function Contact() {
 
     setStatus('submitting')
     try {
-      // Simulated submission — no network request, no storage (Phase 1 frontend only)
-      await new Promise((resolve, reject) =>
-        setTimeout(() => {
-          if (simulateError) reject(new Error('Simulated submission failure'))
-          else resolve()
-        }, 1600),
-      )
+      // Demo mode by default (no network, no storage). Live delivery only when
+      // VITE_CONTACT_ENDPOINT is configured and approved by the project lead.
+      await submitEnquiry(values, { simulateFailure: simulateError })
       setStatus('success')
-    } catch {
+    } catch (error) {
+      setSubmitError(error?.message || '')
       setStatus('error')
     }
   }
@@ -146,6 +148,7 @@ export default function Contact() {
     setTouched({})
     setStatus('idle')
     setSimulateError(false)
+    setSubmitError('')
   }
 
   return (
@@ -156,13 +159,23 @@ export default function Contact() {
         description="Tell us about the property and the work you need. The more detail you share, the more useful the first reply will be."
         breadcrumbs={[{ label: 'Contact' }]}
       >
-        <Button href={`tel:${site.phone.replace(/\s/g, '')}`} variant="accent">
-          <Phone className="h-4 w-4" aria-hidden="true" />
-          {site.phone}
+        <Button
+          href={`tel:${site.phone.replace(/\s/g, '')}`}
+          variant="accent"
+          size="lg"
+          className="h-14 w-full justify-center px-6 sm:w-[13.5rem]"
+        >
+          <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{site.phone}</span>
         </Button>
-        <Button href={`mailto:${site.email}`} variant="ghostLight">
-          <Mail className="h-4 w-4" aria-hidden="true" />
-          Email us
+        <Button
+          href={`mailto:${site.email}`}
+          variant="ghostLight"
+          size="lg"
+          className="h-14 w-full justify-center px-6 sm:w-[13.5rem]"
+        >
+          <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Email us</span>
         </Button>
       </PageHero>
 
@@ -265,8 +278,14 @@ export default function Contact() {
                     </span>
                     <h2 className="mt-6 text-[1.5rem] font-bold text-navy-800">Demo confirmation</h2>
                     <p className="mt-3 max-w-md text-[0.92rem] leading-relaxed text-charcoal/70">
-                      This is a frontend demonstration. Your details were <strong>not</strong> sent, stored or
-                      emailed anywhere — no backend or email service is connected in this phase of the project.
+                      {isLiveDeliveryConfigured ? (
+                        <>Your enquiry has been passed to the email delivery endpoint configured for this
+                        deployment. A copy is sent to the business inbox and the reply-to address is the email
+                        you provided.</>
+                      ) : (
+                        <>This is a frontend demonstration. Your details were <strong>not</strong> sent, stored or
+                        emailed anywhere — no backend or email service is connected in this phase of the project.</>
+                      )}
                     </p>
                     <div className="mt-5 w-full max-w-md rounded-xl border border-spark-300/60 bg-spark-100/50 p-4 text-left">
                       <p className="flex items-start gap-2 text-[0.8rem] leading-relaxed text-navy-800">
@@ -315,7 +334,9 @@ export default function Contact() {
                           <p className="mt-1 text-[0.8rem] leading-relaxed text-red-700">
                             {Object.keys(errors).length > 0
                               ? 'Some required information is missing or incorrectly formatted.'
-                              : 'This is a simulated error shown for demonstration purposes. Nothing was sent anywhere.'}
+                              : isLiveDeliveryConfigured && submitError
+                                ? submitError
+                                : 'This is a simulated error shown for demonstration purposes. Nothing was sent anywhere.'}
                           </p>
                         </div>
                       </div>
@@ -506,14 +527,24 @@ export default function Contact() {
                 </p>
               </Reveal>
               <Reveal delay={100}>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <Button href={`tel:${site.phone.replace(/\s/g, '')}`} variant="primary" size="lg">
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    Call {site.phone}
+                <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                  <Button
+                    href={`tel:${site.phone.replace(/\s/g, '')}`}
+                    variant="primary"
+                    size="lg"
+                    className="h-14 w-full justify-center px-6 sm:w-[15.5rem]"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Call {site.phone}</span>
                   </Button>
-                  <Button href={`mailto:${site.email}`} variant="outline" size="lg">
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                    Send an email
+                  <Button
+                    href={`mailto:${site.email}`}
+                    variant="outline"
+                    size="lg"
+                    className="h-14 w-full justify-center px-6 sm:w-[15.5rem]"
+                  >
+                    <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Send an email</span>
                   </Button>
                 </div>
               </Reveal>

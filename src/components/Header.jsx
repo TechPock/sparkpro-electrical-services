@@ -82,10 +82,10 @@ export default function Header() {
 
       {/* Main header */}
       <header
-        className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+        className={`sticky top-0 z-50 isolate border-b bg-white transition-all duration-300 ${
           scrolled
-            ? 'border-navy-100 bg-white/92 shadow-[0_10px_30px_-24px_rgba(16,36,58,0.6)] backdrop-blur-xl'
-            : 'border-transparent bg-white'
+            ? 'border-navy-100 shadow-[0_10px_30px_-24px_rgba(16,36,58,0.6)]'
+            : 'border-transparent'
         }`}
       >
         <div className="container-page">
@@ -137,7 +137,7 @@ export default function Header() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-200 text-navy-800 transition-colors hover:border-electric-500 hover:text-electric-600 md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-200 bg-white text-navy-800 transition-colors hover:border-electric-500 hover:text-electric-600 md:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>

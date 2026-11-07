@@ -83,6 +83,21 @@ Node 18+ required. No environment variables are needed in Phase 1.
 
 ---
 
+## 3a. Review feedback round (implemented)
+
+All items from the TechPock UI + code-level review are implemented on the same branch — full detail in
+[`FEEDBACK-CHANGES.md`](FEEDBACK-CHANGES.md).
+
+- **UI:** hero fits the first viewport and CTAs are visible without scrolling; trust strip rebuilt as
+  segmented cells; CTA-banner and contact buttons equalised with icons on the left; smooth FAQ
+  open/close animation; mobile footer "Get in touch" rows aligned; header kept solid so the logo and
+  menu icon stay legible over the dark footer.
+- **SEO:** canonical and `og:url` per route, base domain from `VITE_SITE_URL`, `robots.txt` and
+  `sitemap.xml` generated at build time, 404 marked `noindex`.
+- **Images:** 61 AVIF/WebP derivatives, `<picture>` with fallbacks, `srcset`/`sizes`, intrinsic
+  dimensions, descriptive alt text on every informative image.
+- **Form:** early-return guard against double submission; demo behaviour unchanged.
+
 ## 4. Known limitations
 
 - **Frontend only.** No backend, database, API or real email delivery, as agreed for Phase 1.

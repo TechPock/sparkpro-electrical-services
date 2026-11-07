@@ -3,6 +3,7 @@ import { CheckCircle2, ArrowRight, ArrowUpRight, Sparkles, ClipboardList } from 
 
 import PageHero from '../components/PageHero'
 import Breadcrumbs from '../components/Breadcrumbs'
+import ResponsiveImage from '../components/ResponsiveImage'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import FAQAccordion from '../components/FAQAccordion'
@@ -69,11 +70,10 @@ export default function ServiceDetail() {
             <Reveal delay={120}>
               <div className="sticky top-28 space-y-6">
                 <div className="overflow-hidden rounded-2xl border border-navy-100 shadow-card">
-                  <img
-                    src={service.image}
-                    alt={`${service.title} — illustrative electrical work photograph`}
-                    loading="lazy"
-                    decoding="async"
+                  <ResponsiveImage
+                    name={service.image.replace('/images/', '').replace('.jpg', '')}
+                    alt={service.imageAlt}
+                    sizes="(min-width: 1024px) 360px, 92vw"
                     className="h-56 w-full object-cover"
                   />
                   <div className="bg-white p-5">
