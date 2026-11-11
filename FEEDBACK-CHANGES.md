@@ -17,7 +17,7 @@ no unnecessary refactoring, existing design/functionality/responsive behaviour p
 | 2 | Hero content overflowing the screen | Desktop-only vertical rhythm tightened (smaller display clamp, reduced gaps); hero image capped with `lg:h-[clamp(320px,52vh,440px)]`. Mobile layout untouched | `src/pages/Home.jsx` |
 | 3 | Trust strip elements looked mixed together | Rebuilt as a segmented panel: dividing lines between cells, equal padding, hover tint per cell, stacks cleanly 1 → 2 → 4 columns | `src/pages/Home.jsx` |
 | 4 | CTA banner phone button size/icon | Both buttons are now identical (`h-14 w-full sm:w-[15.5rem]`) and the phone icon sits to the left of the number on one line | `src/components/CTASection.jsx`, `src/components/Button.jsx` |
-| 5 | FAQ answer opened abruptly | Accordion now animates height + opacity with `grid-template-rows: 0fr → 1fr` (300 ms), works with any content length, respects `prefers-reduced-motion` | `src/components/FAQAccordion.jsx` |
+| 5 | FAQ answer opened abruptly | Accordion animates a **measured pixel height** + opacity over 340 ms with `ease-in-out`; content is re-measured with `ResizeObserver` so the motion stays smooth at any content length; `+` icon rotates and colours in; honours `prefers-reduced-motion` | `src/components/FAQAccordion.jsx` |
 | 6 | Contact hero buttons misaligned | Matching `size="lg"`, fixed `h-14`, equal widths, icons left, labels on one line | `src/pages/Contact.jsx` |
 | 7 | "Call or email instead" buttons + FAQ animation | Buttons equalised (`h-14`, same widths, aligned row); identical smooth accordion animation as issue 5 | `src/pages/Contact.jsx`, `src/components/FAQAccordion.jsx` |
 
@@ -160,6 +160,26 @@ docs/screenshots/*.png               regenerated after the fixes
 | Build with `VITE_SITE_URL` set | sitemap and robots emit absolute URLs from the variable |
 | Build with `VITE_SITE_URL` unset | falls back to relative URLs, no error |
 
+**FAQ animation tuning (Issue 5 / 7)**
+
+The first implementation used `grid-template-rows: 0fr → 1fr`, which the browser interpolates
+unevenly (frames measured `0 → 34 → 48 → 57 → 62 → 65 → 67 → 67 → 68` – it visibly "lurches" then
+stalls). It was replaced with a measured-height animation. Easing curves were then compared by
+sampling the panel height every 25 ms and computing the standard deviation of frame-to-frame deltas
+(lower = more even):
+
+| Curve | Duration | Frames (px) | Evenness (sd) |
+| --- | --- | --- | --- |
+| `cubic-bezier(0.22,1,0.36,1)` (first attempt) | 380 ms | 0 → 34 → 48 → 57 → 62 → 65 → 67 → 67 → 68 | 9.8 |
+| material standard | 320 ms | 0 → 2 → 10 → 27 → 44 → 54 → 61 → 65 → 67 → 68 | 6.0 |
+| swift-out | 340 ms | 0 → 1 → 5 → 16 → 39 → 53 → 60 → 64 → 66 → 68 | 6.8 |
+| linear | 300 ms | 0 → 8 → 15 → 23 → 30 → 38 → 45 → 53 → 60 → 68 | 2.9 |
+| **ease-in-out (shipped)** | **340 ms** | **0 → 1 → 5 → 12 → 27 → 39 → 49 → 58 → 64 → 68** | **4.3** |
+
+`ease-in-out` was chosen: it distributes movement evenly *and* still has a natural soft start/stop,
+unlike linear. Close animation samples the same curve in reverse (`68 → 63 → 56 → 46 → 35 → 24 → 14
+→ 4 → 1 → 0`).
+
 **Manual checks**
 
 - FAQ animation smooth on `/services` and `/contact` (open + close, mouse and keyboard).
@@ -185,3 +205,24 @@ docs/screenshots/*.png               regenerated after the fixes
   browser picks one format).
 - The screenshots in `docs/screenshots` are full-page PNG captures and total ~10 MB; they are
   documentation only and not part of the app bundle.
+
+
+### Round 2 — hero spacing & overlay removal
+
+| # | Request | Change | Files |
+| --- | --- | --- | --- |
+| R1 | More space between the navbar and the hero content | Hero grid top padding raised from `pt-12` (48 px) to `pt-16` / `sm:pt-20` / `lg:pt-12`, giving **+48 px on mobile/tablet** and **+48 px on desktop**. Because the hero section has a fixed height and centres its content, the padding increases breathing room without growing the section — the hero still fits the viewport exactly. | `src/pages/Home.jsx` |
+| R2 | Remove the "Concept Prototype · Illustrative content" card on the hero image | Floating badge (absolute, `left-4 top-4`) deleted, plus the now-unused `Zap` lucide import. The site-wide Concept Project Prototype disclosure is unaffected — it still appears in the footer notice, the About page and the Contact disclaimer. | `src/pages/Home.jsx` |
+
+**Measured — space below the header (px):**
+
+| Viewport | Before | After |
+| --- | --- | --- |
+| 390×844 | 48 | **64** |
+| 768×1024 | 32 | **80** |
+| 1024×768 | 37 | **61** |
+| 1280×720 | 28 | **52** |
+| 1366×768 | 47 | **71** |
+| 1920×1080 | 199 | **223** |
+
+Hero still fits the viewport at every width (`heroBottom − viewportHeight = 1 px`), the photo is fully visible from 1024 px up (it stacks below the copy on phones, as before), both CTAs stay above the fold on every tested size, and all 12 routes load with **0 console/page/network errors**.

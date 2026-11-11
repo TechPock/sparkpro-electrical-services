@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  Zap,
   Star,
   ShieldCheck,
   Clock3,
@@ -56,7 +55,7 @@ export default function Home() {
         />
 
         <div className="container-page relative w-full">
-          <div className="grid items-center gap-12 pb-16 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-0 lg:pt-0">
+          <div className="grid items-center gap-12 pb-16 pt-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-0 lg:pt-12">
             {/* Copy */}
             <div>
               <Reveal>
@@ -150,19 +149,6 @@ export default function Home() {
                     className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/10 to-transparent"
                     aria-hidden="true"
                   />
-
-                  {/* Floating badge — top left */}
-                  <div className="absolute left-4 top-4 flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-navy-800 text-spark-400">
-                      <Zap className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="leading-tight">
-                      <p className="text-[0.68rem] font-bold uppercase tracking-wide text-electric-600">
-                        Concept Prototype
-                      </p>
-                      <p className="text-[0.66rem] text-charcoal/55">Illustrative content</p>
-                    </div>
-                  </div>
 
                   {/* Floating card — bottom */}
                   <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/15 bg-navy-950/70 p-4 backdrop-blur-md">
