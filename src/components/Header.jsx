@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X, Phone, Mail, Clock3, MapPin, ArrowRight } from 'lucide-react'
 import Logo from './Logo'
@@ -9,6 +9,8 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const menuButtonRef = useRef(null)
+  const drawerRef = useRef(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -30,13 +32,59 @@ export default function Header() {
     }
   }, [mobileOpen])
 
+  // Mobile drawer focus management: trap Tab inside the open drawer, close on
+  // Escape and hand focus back to the trigger so keyboard users never land
+  // behind the overlay.
   useEffect(() => {
+    if (!mobileOpen) return undefined
+
+    const drawer = drawerRef.current
+    const getFocusable = () =>
+      Array.from(
+        drawer?.querySelectorAll(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((el) => el.offsetParent !== null)
+
+    // Move focus into the drawer as soon as it opens
+    const initial = getFocusable()
+    initial[0]?.focus()
+
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMobileOpen(false)
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setMobileOpen(false)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusable = getFocusable()
+      if (focusable.length === 0) return
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+
+      if (event.shiftKey && (active === first || !drawer?.contains(active))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || !drawer?.contains(active))) {
+        event.preventDefault()
+        first.focus()
+      }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
+
+  // Restore focus to the trigger once the drawer closes
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    if (wasOpen.current && !mobileOpen) menuButtonRef.current?.focus()
+    wasOpen.current = mobileOpen
+  }, [mobileOpen])
 
   return (
     <>
@@ -132,6 +180,7 @@ export default function Header() {
 
             {/* Mobile trigger */}
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
               aria-expanded={mobileOpen}
@@ -148,6 +197,9 @@ export default function Header() {
       {/* Mobile menu */}
       <div
         id="mobile-navigation"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
         className={`fixed inset-0 z-40 md:hidden ${mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
         aria-hidden={!mobileOpen}
       >
@@ -161,6 +213,7 @@ export default function Header() {
           }`}
         />
         <div
+          ref={drawerRef}
           className={`absolute right-0 top-0 flex h-[100dvh] w-[86%] max-w-sm flex-col bg-white shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             mobileOpen ? 'translate-x-0' : 'translate-x-full'
           }`}

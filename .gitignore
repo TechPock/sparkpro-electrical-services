@@ -9,3 +9,8 @@ dist-ssr
 .vite
 npm-debug.log*
 yarn-error.log*
+
+# Playwright
+playwright-report
+test-results
+blob-report

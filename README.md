@@ -51,29 +51,29 @@ npm run build
 
 # preview the production build
 npm run preview
+
+# run the Playwright suite (55 tests) — starts the dev server automatically
+npx playwright install chromium   # once, after npm install
+npm test
 ```
 
 Requirements: Node.js 18+ and npm 9+.
 
 ### Environment variables
 
-Copy `.env.example` to `.env`:
+Copy `.env.example` to `.env`. Only one variable is used in Phase 1:
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_CONTACT_ENDPOINT` | Optional. Empty keeps the Phase 1 demo form (nothing sent). Set to `/api/contact` to enable server-side Resend delivery — requires lead approval and the server-side keys below. |
-| `VITE_SITE_URL` | Canonical base domain used for `<link rel="canonical">`, `og:url`, `robots.txt` and `sitemap.xml`. Left empty it falls back to the current origin / relative paths — no domain is hardcoded anywhere. The approved production domain is supplied by the project lead. |
+| `VITE_SITE_URL` | Optional canonical base domain, used for `<link rel="canonical">`, `og:url`, `robots.txt` and `sitemap.xml`. Left empty, canonicals fall back to the current origin and **no sitemap is generated** — a sitemap needs absolute URLs, and publishing a placeholder domain would be wrong. The approved production domain is supplied by the project lead at deploy time. |
 
-### Contact form modes
+### Contact form
 
-| Mode | How | Sends email? |
-| --- | --- | --- |
-| Demo (default) | `VITE_CONTACT_ENDPOINT` empty | No — simulated delay + demo confirmation, nothing stored |
-| Live | `VITE_CONTACT_ENDPOINT=/api/contact` | Yes — `api/contact.js` sends via the Resend REST API |
-
-Server-side keys for live mode (never exposed to the browser): `RESEND_API_KEY`,
-`CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`. Without them the handler returns `501` and the site keeps its
-demo behaviour. Enabling live delivery is a Phase 2 scope decision for the project lead.
+The form is a **frontend demonstration only**. It validates input client-side, shows a loading state,
+then a demo confirmation. There is no `fetch`, no API call, no serverless function, no database and no
+email service in this repository — `src/lib/demoSubmit.js` only waits ~1.4 s so the success and error
+states can be reviewed. Every message on the page says the same thing: nothing is sent, stored or
+emailed. A real enquiry endpoint belongs to Phase 2.
 
 ### Image pipeline
 
@@ -96,8 +96,7 @@ sparkpro/
 │  ├─ apple-touch-icon.png
 │  ├─ icon-192.png, icon-512.png
 │  ├─ site.webmanifest        # PWA manifest / icons
-│  ├─ robots.txt
-│  └─ sitemap.xml
+│  └─ robots.txt              # Static allow-all; sitemap line added at build time
 ├─ src/
 │  ├─ components/             # Reusable UI components
 │  │  ├─ ResponsiveImage.jsx  # <picture> AVIF/WebP/JPEG + srcset + dimensions
@@ -125,7 +124,8 @@ sparkpro/
 │  ├─ hooks/
 │  │  └─ useDocumentMeta.js   # Per-page title/description/canonical/OG/robots
 │  ├─ lib/
-│  │  └─ seo.js               # Configurable canonical base + absolute URL helpers
+│  │  ├─ seo.js               # Configurable canonical base + absolute URL helpers
+│  │  └─ demoSubmit.js        # Simulated submit — no network, no storage, no email
 │  ├─ pages/
 │  │  ├─ Home.jsx
 │  │  ├─ About.jsx
@@ -137,7 +137,11 @@ sparkpro/
 │  ├─ App.jsx                 # Route definitions
 │  ├─ main.jsx                # App entry + BrowserRouter
 │  └─ index.css               # Tailwind layers, design tokens, animations
-├─ api/contact.js             # Optional serverless enquiry handler (Resend REST API)
+├─ tests/                     # Playwright specs (smoke, QA regressions, SEO)
+│  ├─ smoke.spec.js           # 11 routes × 4 desktop viewports + 404
+│  ├─ qa.spec.js              # 404 CTAs, demo form, router flags, mobile drawer a11y
+│  └─ seo.spec.js             # Unique titles/descriptions, no placeholder domain
+├─ playwright.config.js       # Starts the dev server automatically, HTML report
 ├─ seo/routes.json            # Sitemap route source
 ├─ scripts/optimise-images.py # WebP/AVIF derivative pipeline
 ├─ .env.example               # Documents VITE_SITE_URL
@@ -224,27 +228,67 @@ key benefits, process, service-specific FAQs and related services — with uniqu
 
 ## 8. Known limitations (Phase 1)
 
-- Frontend only: no backend, database, REST API or email delivery.
-- The contact form simulates submission; nothing is transmitted or stored.
+- Frontend only: no backend, database, REST API, serverless function or email delivery.
+- The contact form simulates submission; nothing is transmitted or stored. Real enquiry delivery
+  belongs to Phase 2.
 - All business details, testimonials, team profiles, figures and the service-area map are
   illustrative placeholders created for this prototype.
 - Imagery is AI-generated/stock-style placeholder photography for demonstration purposes.
-- `VITE_SITE_URL` is empty until the approved domain is provided; sitemap/canonical then use relative
-  or current-origin URLs.
+- `VITE_SITE_URL` is empty until the approved domain is provided. Canonicals then fall back to the
+  current origin and no `sitemap.xml` is generated, so no placeholder domain is ever published.
+- Social icons in the footer are decorative — there are no real profiles, so no links are rendered.
 - A future phase would add a real enquiry endpoint, spam protection and analytics.
 
 See [`FEEDBACK-CHANGES.md`](FEEDBACK-CHANGES.md) for the review-response changelog.
 
 ---
 
-## 9. Deployment notes
+## 9. Testing
+
+The suite lives in `tests/` and is run with Playwright. It is committed, reproducible and starts the
+dev server itself — no separate terminal needed.
+
+```bash
+npx playwright install chromium   # once
+npm test                          # list + HTML report
+npx playwright show-report        # open the HTML report
+```
+
+| Spec | Covers |
+| --- | --- |
+| `tests/smoke.spec.js` | 11 indexable routes × 4 desktop viewports (1280×720, 1366×768, 1440×900, 1920×1080) = 44 tests, plus a 404 catch-all test |
+| `tests/qa.spec.js` | 404 CTA visibility without scrolling, demo form makes no POST and shows one consistent message, no React Router future-flag warnings, mobile drawer is a focus-trapping `role="dialog"` that closes on Escape and restores focus, hero overlay removed, hero CTAs above the fold |
+| `tests/seo.spec.js` | Unique title + description per route, no placeholder domain in the markup |
+
+Totals for the current branch: **55 tests, 55 passing.**
+
+Test output is git-ignored (`playwright-report/`, `test-results/`). Run the commands above to
+regenerate it — nothing is committed that needs to be kept in sync with the code.
+
+---
+
+## 10. Deployment notes
 
 `vercel.json` contains an SPA rewrite so client-side routes resolve on refresh. Production
 deployment is handled by the project lead (Mubeen Islam) — not by the assigned developer.
 
 ---
 
-## 11. Screenshots
+## 11. Git workflow
+
+```bash
+git checkout develop
+git pull origin develop
+git checkout -b feature/ayesha-sparkpro-frontend
+# commit in logical steps, then push and open a PR targeting develop
+git push -u origin feature/ayesha-sparkpro-frontend
+```
+
+Branch strategy: `main` (production) → `develop` (integration) → `feature/*` (work in progress).
+
+---
+
+## 12. Screenshots
 
 Preview captures live in [`docs/screenshots`](docs/screenshots):
 
@@ -265,15 +309,3 @@ Preview captures live in [`docs/screenshots`](docs/screenshots):
 | `state-form-success.png` | Demo confirmation state |
 
 ---
-
-## 10. Git workflow
-
-```bash
-git checkout develop
-git pull origin develop
-git checkout -b feature/ayesha-sparkpro-frontend
-# commit in logical steps, then push and open a PR targeting develop
-git push -u origin feature/ayesha-sparkpro-frontend
-```
-
-Branch strategy: `main` (production) → `develop` (integration) → `feature/*` (work in progress).

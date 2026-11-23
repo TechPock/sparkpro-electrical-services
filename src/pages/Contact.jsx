@@ -21,7 +21,7 @@ import useDocumentMeta from '../hooks/useDocumentMeta'
 import FAQAccordion from '../components/FAQAccordion'
 import { site, generalFaqs } from '../data/site'
 import { services } from '../data/services'
-import { submitEnquiry, isLiveDeliveryConfigured } from '../lib/contactEndpoint'
+import { demoSubmit } from '../lib/demoSubmit'
 
 const initialValues = {
   fullName: '',
@@ -132,9 +132,8 @@ export default function Contact() {
 
     setStatus('submitting')
     try {
-      // Demo mode by default (no network, no storage). Live delivery only when
-      // VITE_CONTACT_ENDPOINT is configured and approved by the project lead.
-      await submitEnquiry(values, { simulateFailure: simulateError })
+      // Frontend demonstration only. No network request, no storage, no email.
+      await demoSubmit({ simulateFailure: simulateError })
       setStatus('success')
     } catch (error) {
       setSubmitError(error?.message || '')
@@ -278,14 +277,8 @@ export default function Contact() {
                     </span>
                     <h2 className="mt-6 text-[1.5rem] font-bold text-navy-800">Demo confirmation</h2>
                     <p className="mt-3 max-w-md text-[0.92rem] leading-relaxed text-charcoal/70">
-                      {isLiveDeliveryConfigured ? (
-                        <>Your enquiry has been passed to the email delivery endpoint configured for this
-                        deployment. A copy is sent to the business inbox and the reply-to address is the email
-                        you provided.</>
-                      ) : (
-                        <>This is a frontend demonstration. Your details were <strong>not</strong> sent, stored or
-                        emailed anywhere — no backend or email service is connected in this phase of the project.</>
-                      )}
+                      This is a frontend demonstration. Your details were <strong>not</strong> sent, stored or
+                      emailed anywhere — no backend or email service is connected in this phase of the project.
                     </p>
                     <div className="mt-5 w-full max-w-md rounded-xl border border-spark-300/60 bg-spark-100/50 p-4 text-left">
                       <p className="flex items-start gap-2 text-[0.8rem] leading-relaxed text-navy-800">
@@ -334,9 +327,7 @@ export default function Contact() {
                           <p className="mt-1 text-[0.8rem] leading-relaxed text-red-700">
                             {Object.keys(errors).length > 0
                               ? 'Some required information is missing or incorrectly formatted.'
-                              : isLiveDeliveryConfigured && submitError
-                                ? submitError
-                                : 'This is a simulated error shown for demonstration purposes. Nothing was sent anywhere.'}
+                              : 'This is a simulated error shown for demonstration purposes. Nothing was sent anywhere.'}
                           </p>
                         </div>
                       </div>

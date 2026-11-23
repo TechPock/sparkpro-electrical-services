@@ -14,10 +14,14 @@ export const site = {
   ],
   disclosure:
     'SparkPro Electrical Services is a Concept Project Prototype developed by TechPock for portfolio and development purposes. It does not represent an operating business. All contact details, testimonials and figures on this website are illustrative.',
+  // SparkPro is a concept prototype, so it has no real social profiles. These
+  // entries are labels only — deliberately no `href`, so the site never links
+  // out to a company page that does not exist. Add a real, approved URL in
+  // Phase 2 if the project lead supplies one.
   socials: [
-    { label: 'Facebook', href: 'https://facebook.com', icon: 'facebook' },
-    { label: 'Instagram', href: 'https://instagram.com', icon: 'instagram' },
-    { label: 'LinkedIn', href: 'https://linkedin.com', icon: 'linkedin' },
+    { label: 'Facebook', icon: 'facebook' },
+    { label: 'Instagram', icon: 'instagram' },
+    { label: 'LinkedIn', icon: 'linkedin' },
   ],
 }
 

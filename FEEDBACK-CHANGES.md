@@ -1,6 +1,7 @@
 # Feedback Implementation Summary
 
-Response to **TechPock — SparkPro Project Feedback (UI Review + Code-Level Review)**.
+Response to **TechPock — SparkPro Project Feedback (UI Review + Code-Level Review)** and the
+**second-round code review** (10 items, all addressed in section 6).
 All changes are on the existing branch `feature/ayesha-sparkpro-frontend`; PR #1 is updated rather
 than replaced.
 
@@ -75,28 +76,22 @@ so icons and text could break onto separate lines. The label is now an `inline-f
 - Image-based links (service cards, related-service cards) take their accessible name from the
   visible title text inside the link.
 
-### 3.4 Contact form delivery — Issue 8 (implemented as opt-in)
+### 3.4 Contact form delivery — Issue 8 (frontend demo only)
 
-Issue 8 asks for a functional form using the Resend API, while the same review's closing notes say
-*"Do not introduce backend functionality or real email submission"* (Phase 1 is frontend-only). Both
-requirements are respected by making delivery **configurable and off by default**:
+The review's closing notes say *"Do not introduce backend functionality or real email submission"*
+(Phase 1 is frontend-only), and the second review round confirmed that reading. Delivery is therefore
+**removed entirely**, not merely switched off:
 
-| Mode | Trigger | Behaviour |
-| --- | --- | --- |
-| **demo** (default) | `VITE_CONTACT_ENDPOINT` empty | Unchanged Phase 1 behaviour — simulated delay, demo confirmation, nothing sent or stored |
-| **live** | `VITE_CONTACT_ENDPOINT` set (e.g. `/api/contact`) | Enquiry is POSTed to the server-side handler, which sends it through the Resend API |
+- `api/contact.js` (Vercel serverless function) — **deleted** from the repository.
+- `src/lib/contactEndpoint.js` (live `fetch` path + Resend payload) — **deleted**.
+- `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` — **removed** from `.env.example`; no
+  server-side secret is referenced anywhere in the codebase.
+- `src/lib/demoSubmit.js` — the only submission helper left. It waits ~1.4 s so the loading → success
+  and error states can be reviewed. It contains no `fetch`, no `XMLHttpRequest`, no storage call.
+- Client-side validation, the double-submit guard, the loading state and the error state are all
+  unchanged and still work.
 
-- `src/lib/contactEndpoint.js` — single delivery helper: validation payload, demo path, live `fetch`,
-  typed `{ ok, mode }` result and clear thrown errors.
-- `api/contact.js` — Vercel Serverless Function using the **Resend REST API directly** (no extra npm
-  dependency). It re-validates every field server-side, HTML-escapes all values, sets `reply_to` to the
-  customer's address and returns `501` when no key is configured so the site degrades gracefully.
-- **The Resend API key is server-side only** (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`,
-  `CONTACT_FROM_EMAIL`) — it is never bundled into the browser build.
-- The success screen and error banner now report the *active* mode, so the demo never claims an email
-  was sent.
-- ⚠️ Enabling live mode introduces server-side email delivery and is therefore a **scope decision for
-  the project lead** — it is implemented, documented and inert until they approve and set the keys.
+Confirmed by test: submitting the form produces **zero POST requests** (`tests/qa.spec.js`).
 
 ### 3.5 Contact form hardening (minor)
 - Added the explicit early-return guard: `if (status === 'submitting') return` at the top of
@@ -226,3 +221,44 @@ unlike linear. Close animation samples the same curve in reverse (`68 → 63 →
 | 1920×1080 | 199 | **223** |
 
 Hero still fits the viewport at every width (`heroBottom − viewportHeight = 1 px`), the photo is fully visible from 1024 px up (it stacks below the copy on phones, as before), both CTAs stay above the fold on every tested size, and all 12 routes load with **0 console/page/network errors**.
+
+---
+
+## 6. Second review round — 10 code-review items
+
+All ten items are addressed on the same branch. `npm run build` passes and the Playwright suite is
+**55/55 green**.
+
+| # | Item | What changed | Files |
+| --- | --- | --- | --- |
+| 1 | 404 buttons hidden until scroll | The 404 page no longer uses the scroll-reveal wrapper at all, so the badge, heading, copy, **both CTA buttons** and the popular-pages panel render at full opacity immediately. Test asserts opacity `1` and both buttons inside the first viewport with no scrolling. | `src/pages/NotFound.jsx` |
+| 2 | Remove backend + real email from Phase 1 | `api/contact.js` **deleted**; `src/lib/contactEndpoint.js` **deleted**; `RESEND_API_KEY` / `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL` removed from `.env.example`. Validation, loading and error states stay; the only helper left is `src/lib/demoSubmit.js`, which contains no `fetch`. | `api/` (removed), `src/lib/`, `src/pages/Contact.jsx`, `.env.example` |
+| 3 | Contradictory form disclosure | The live-delivery success branch is gone, so there is **one** message everywhere: the form is a demonstration and does not send, store or email anything. The error banner's live branch was removed too. Test asserts no "reply-to address" / "business inbox" / "email delivery endpoint" text exists on the page. | `src/pages/Contact.jsx` |
+| 4 | Placeholder domain in the sitemap | `public/sitemap.xml` (which contained `sparkpro-electrical.example.com`) is **deleted**. `vite.config.js` now writes a sitemap only when `VITE_SITE_URL` is configured, and appends the `Sitemap:` line to `robots.txt` only when a sitemap actually exists. With no URL set, the build emits **no sitemap at all** instead of a fake one. | `public/sitemap.xml` (removed), `vite.config.js`, `public/robots.txt` |
+| 5 | React Router future-flag warnings | Installed version is **6.30.6**, which supports both flags. `BrowserRouter` now receives `future={{ v7_startTransition: true, v7_relativeSplatPath: true }}`. Neither flag changes behaviour here — the app has no splat routes and no router-level suspense. Test navigates three routes and asserts **zero** future-flag console warnings. | `src/main.jsx` |
+| 6 | Mobile drawer focus management | The drawer is now `role="dialog"` + `aria-modal="true"` + `aria-label`. Focus moves inside on open, **Tab/Shift+Tab are trapped** inside the drawer, **Escape closes** it, and focus **returns to the menu button** on close. Body-scroll lock, navigation-close and the slide animation are unchanged. Tests cover focus trap (14 Tab presses), Escape, focus restore and link navigation. | `src/components/Header.jsx` |
+| 7 | README section numbering | Sections renumbered so the order is 1 → 12 with **Screenshots (12)** last and **Git workflow (11)** before it. A new **Testing (9)** section was inserted and the following sections renumbered accordingly. | `README.md` |
+| 8 | Unverifiable 44/44 Playwright claim | The claim now has committed evidence: `playwright.config.js`, `tests/smoke.spec.js` (11 routes × 4 desktop viewports = 44 route tests, plus a 404 test), `tests/qa.spec.js` and `tests/seo.spec.js`. `npm test` runs them; the HTML report is generated at `playwright-report/` (git-ignored — regenerate with `npx playwright show-report`). The README documents exactly what is covered and how to reproduce it. Current total: **55 tests, 55 passing.** | `playwright.config.js`, `tests/*`, `package.json`, `README.md`, `.gitignore` |
+| 9 | Unnecessary files / creep | `PUSH-TO-TECHPOCK.ps1` **deleted**. No `api/` folder, no environment files, no secrets, no build artifacts in the PR — `dist/`, `.env`, `node_modules/`, `playwright-report/` and `test-results/` are all git-ignored. The README now documents the real setup (`npm install` → `npm run dev` → `npm test`) and usage. | repo root, `.gitignore`, `README.md` |
+| 10 | Minor code quality | `Button.jsx` no longer spreads button-only props (`type`, `disabled`) onto `<Link>`/`<a>`; it destructures `disabled` and sets `aria-disabled` + `aria-busy` instead. `ServiceDetail.jsx` and `PrivacyPolicy.jsx` use stable, index-free keys (`intro-${paragraphIndex}`, `${section.id}-p${paragraphIndex}`). Footer social icons now render as **non-interactive** markers: the placeholder `href`s (`facebook.com` etc.) are gone from `src/data/site.js`, so no fake business profile is presented, and a short note says profiles are not available in this prototype. | `src/components/Button.jsx`, `src/pages/ServiceDetail.jsx`, `src/pages/PrivacyPolicy.jsx`, `src/components/Footer.jsx`, `src/data/site.js` |
+
+### Verification for this round
+
+```
+npx vite build                     -> built in ~4 s, no warnings
+VITE_SITE_URL unset                -> "seo-files: no sitemap written"
+VITE_SITE_URL=https://example.org  -> sitemap + robots.txt use that base
+npx playwright test                -> 55 passed
+```
+
+Manual re-checks: 404 page at first paint (desktop + mobile), contact form validation → loading →
+demo confirmation → error state, mobile drawer keyboard walk-through, all 11 routes plus the 404 catch-all
+at 1280×720, 1366×768, 1440×900 and 1920×1080.
+
+### Known limitations in this round
+
+- `dist/` must be regenerated locally (`npm run build`) before inspecting `sitemap.xml`; with no
+  `VITE_SITE_URL` there is intentionally no sitemap file.
+- The Playwright HTML report is not committed (it is generated output). The specs and the config that
+  produce it are.
+- Social icons are deliberately inert until real, approved profile URLs exist.

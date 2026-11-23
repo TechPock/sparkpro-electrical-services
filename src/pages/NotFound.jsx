@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Home, Zap, Search } from 'lucide-react'
 import Button from '../components/Button'
-import Reveal from '../components/Reveal'
 import useDocumentMeta from '../hooks/useDocumentMeta'
 import { services } from '../data/services'
 
@@ -27,31 +26,31 @@ export default function NotFound() {
       />
 
       <div className="container-page relative text-center">
-        <Reveal>
+        <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-spark-300">
             <Zap className="h-3.5 w-3.5" aria-hidden="true" />
             Error 404
           </span>
-        </Reveal>
+        </div>
 
-        <Reveal delay={80}>
+        <div>
           <p className="mt-6 text-[5.5rem] font-extrabold leading-none tracking-tighter text-white/10 sm:text-[8rem]">
             404
           </p>
-        </Reveal>
+        </div>
 
-        <Reveal delay={140}>
+        <div>
           <h1 className="-mt-6 text-display-sm text-white sm:text-display">Page not found</h1>
-        </Reveal>
+        </div>
 
-        <Reveal delay={200}>
+        <div>
           <p className="mx-auto mt-5 max-w-lg text-[0.98rem] leading-relaxed text-white/65">
             The page you were looking for does not exist or has moved. Check the address, or head back to a page
             that does exist.
           </p>
-        </Reveal>
+        </div>
 
-        <Reveal delay={260}>
+        <div>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button to="/" variant="accent" size="lg">
               <Home className="h-4 w-4" aria-hidden="true" />
@@ -62,9 +61,9 @@ export default function NotFound() {
               Browse services
             </Button>
           </div>
-        </Reveal>
+        </div>
 
-        <Reveal delay={320}>
+        <div>
           <div className="mx-auto mt-12 max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left">
             <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-spark-300">
               Popular pages
@@ -82,7 +81,7 @@ export default function NotFound() {
               ))}
             </ul>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   )

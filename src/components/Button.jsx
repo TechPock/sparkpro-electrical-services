@@ -30,6 +30,7 @@ export default function Button({
   size = 'md',
   withArrow = false,
   loading = false,
+  disabled = false,
   className = '',
   type = 'button',
   ...props
@@ -49,9 +50,13 @@ export default function Button({
     </>
   )
 
+  // Links never receive `type` or `disabled` — those are button-only attributes.
+  const isDisabled = loading || disabled
+  const ariaDisabled = isDisabled ? { 'aria-disabled': true } : {}
+
   if (to) {
     return (
-      <Link to={to} className={classes} {...props}>
+      <Link to={to} className={classes} aria-busy={loading || undefined} {...ariaDisabled} {...props}>
         {content}
       </Link>
     )
@@ -59,14 +64,14 @@ export default function Button({
 
   if (href) {
     return (
-      <a href={href} className={classes} {...props}>
+      <a href={href} className={classes} aria-busy={loading || undefined} {...ariaDisabled} {...props}>
         {content}
       </a>
     )
   }
 
   return (
-    <button type={type} className={classes} disabled={loading || props.disabled} {...props}>
+    <button type={type} className={classes} disabled={isDisabled} aria-busy={loading || undefined} {...props}>
       {content}
     </button>
   )

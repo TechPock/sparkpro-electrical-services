@@ -34,19 +34,18 @@ export default function Footer() {
               {site.socials.map((social) => {
                 const IconComponent = socialIcons[social.icon]
                 return (
-                  <a
+                  <span
                     key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${social.label} (illustrative link)`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/12 text-white/60 transition-all duration-300 hover:-translate-y-0.5 hover:border-spark-400/50 hover:bg-white/5 hover:text-spark-300"
+                    title={`${social.label} — no profile in this prototype`}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/12 text-white/35"
                   >
                     <IconComponent className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                    <span className="sr-only">{social.label} — no profile in this prototype</span>
+                  </span>
                 )
               })}
             </div>
+            <p className="mt-2 text-[0.7rem] text-white/35">Social profiles not available in this prototype.</p>
           </div>
 
           {/* Navigation */}

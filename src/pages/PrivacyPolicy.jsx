@@ -131,8 +131,11 @@ export default function PrivacyPolicy() {
                     <section id={section.id} className="scroll-mt-28">
                       <h2 className="text-[1.25rem] font-bold text-navy-800">{section.title}</h2>
                       <div className="mt-3 space-y-3">
-                        {section.paragraphs.map((paragraph) => (
-                          <p key={paragraph.slice(0, 30)} className="text-[0.93rem] leading-relaxed text-charcoal/70">
+                        {section.paragraphs.map((paragraph, paragraphIndex) => (
+                          <p
+                            key={`${section.id}-p${paragraphIndex}`}
+                            className="text-[0.93rem] leading-relaxed text-charcoal/70"
+                          >
                             {paragraph}
                           </p>
                         ))}

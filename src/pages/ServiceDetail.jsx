@@ -60,8 +60,8 @@ export default function ServiceDetail() {
                 <h2 className="mt-5 text-display-sm">{service.tagline}</h2>
                 <p className="mt-4 text-[1.02rem] leading-relaxed text-charcoal/75">{service.intro}</p>
                 <div className="mt-5 space-y-4 text-[0.94rem] leading-relaxed text-charcoal/65">
-                  {service.overview.map((paragraph) => (
-                    <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+                  {service.overview.map((paragraph, paragraphIndex) => (
+                    <p key={`intro-${paragraphIndex}`}>{paragraph}</p>
                   ))}
                 </div>
               </Reveal>

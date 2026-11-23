@@ -4,10 +4,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 /**
- * Writes robots.txt and sitemap.xml into dist/ using the configurable
- * VITE_SITE_URL value. No production domain is hardcoded anywhere — when the
- * variable is empty the files fall back to relative paths, and the project lead
- * supplies the approved domain at deploy time.
+ * Generates sitemap.xml from the configurable VITE_SITE_URL value.
+ *
+ * Sitemaps require absolute URLs, so the sitemap is only written when a site
+ * URL is configured. With no URL set, the build emits no sitemap at all rather
+ * than publishing a placeholder domain. No production domain is hardcoded
+ * anywhere — the project lead supplies the approved domain at deploy time.
+ *
+ * robots.txt is never generated here: the static public/robots.txt is used, and
+ * `Sitemap:` is appended to it only when a sitemap was actually written.
  */
 function seoFilesPlugin(siteUrl) {
   const clean = (siteUrl || '').replace(/\/+$/, '')
@@ -37,20 +42,22 @@ function seoFilesPlugin(siteUrl) {
         '',
       ].join('\n')
 
-      const robots = [
-        'User-agent: *',
-        'Allow: /',
-        '',
-        '# Concept project prototype — frontend only',
-        `Sitemap: ${toUrl('/sitemap.xml')}`,
-        '',
-      ].join('\n')
+      // Sitemaps need absolute URLs. Without a configured site URL, emit none.
+      if (!absolute) {
+        const staleSitemap = path.join(outDir, 'sitemap.xml')
+        if (fs.existsSync(staleSitemap)) fs.unlinkSync(staleSitemap)
+        console.log('\n  seo-files: no sitemap written (VITE_SITE_URL not set)')
+        return
+      }
 
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap, 'utf-8')
-      fs.writeFileSync(path.join(outDir, 'robots.txt'), robots, 'utf-8')
 
-      // Debug line so the reviewer can see which base was used
-      console.log(`\n  seo-files: ${absolute ? clean : 'relative URLs (VITE_SITE_URL not set)'}`)
+      // Point robots.txt at the sitemap, but only now that one exists.
+      const robotsPath = path.join(outDir, 'robots.txt')
+      const robots = fs.readFileSync(robotsPath, 'utf-8').replace(/\s*$/, '')
+      fs.writeFileSync(robotsPath, `${robots}\nSitemap: ${clean}/sitemap.xml\n`, 'utf-8')
+
+      console.log(`\n  seo-files: sitemap + robots for ${clean}`)
     },
   }
 }
