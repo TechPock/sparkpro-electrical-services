@@ -262,3 +262,37 @@ at 1280×720, 1366×768, 1440×900 and 1920×1080.
 - The Playwright HTML report is not committed (it is generated output). The specs and the config that
   produce it are.
 - Social icons are deliberately inert until real, approved profile URLs exist.
+
+---
+
+## 7. Third review round — 10 items
+
+Scope: same branch `feature/ayesha-sparkpro-frontend`, same PR #1 against `develop`. No new branch,
+no new PR, no merge.
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| 1 | Phase 1 backend/email removal | **Already done in round 2** — `api/contact.js`, `src/lib/contactEndpoint.js` deleted, no `VITE_CONTACT_ENDPOINT` / `RESEND_API_KEY` / `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL` anywhere. Success copy aligned to the reviewer's exact wording: "This is a frontend demonstration. Your details were **not** sent, stored or emailed anywhere. No backend or email service is connected in this phase." | `src/pages/Contact.jsx`, `.env.example`; `tests/qa.spec.js` asserts no POST is made |
+| 2 | 404 CTA visibility | **Already done in round 2** — `<Reveal>` removed, both CTAs paint on first frame | `tests/qa.spec.js` "both CTA buttons are visible immediately, with no scrolling" |
+| 3 | Mobile drawer focus management | **Fixed.** Navigation from the drawer now blurs the link *before* `aria-hidden` is applied, then focus moves to the destination page's `<h1>` (given `tabindex="-1"`). Escape and the close button still restore focus to the trigger; the focus trap is unchanged. Close/restore decisions now live in a single effect instead of two competing ones. Also fixed the drawer being layered at `z-40` — **below** the sticky header (`z-50`), so its own close button was physically covered by the site header. | `src/components/Header.jsx`; 3 new tests in `tests/qa.spec.js` |
+| 4 | `Button` prop handling | **Fixed.** `{...props}` can no longer override `disabled`, `aria-disabled`, `aria-busy`, `className`, `onClick`, `to`, `href` or `target`. Disabled/loading links and anchors lose their `href`, leave the tab order and swallow click/Enter/Space activation. Native buttons stay genuinely `disabled`. `type="button"` default and caller `type="submit"` are preserved. | `src/components/Button.jsx`; new `tests/button.spec.js` (6 tests) |
+| 5 | Sitemap / SEO | **Already done in round 2** — static `public/sitemap.xml` deleted; sitemap only generated when `VITE_SITE_URL` is set; no placeholder domain | build log `seo-files: no sitemap written (VITE_SITE_URL not set)`; `tests/seo.spec.js` |
+| 6 | Social links | **Already done in round 2** — footer renders non-interactive labelled icons, no placeholder `href`, with a "Social profiles not available in this prototype" note | `src/components/Footer.jsx` |
+| 7 | React Router warnings | **Retained and verified** — `v7_startTransition` and `v7_relativeSplatPath` flags on, console clean across a full navigation round trip and direct route refresh | `src/main.jsx`, `tests/qa.spec.js` |
+| 8 | Cleanup + README | `PUSH-TO-TECHPOCK.ps1` deleted in round 2 (and purged from the tree in commit `4279d15`). README numbering, test counts and testing table updated for this round. `scripts/optimise-images.py` **kept** — it is the documented asset pipeline, not dead code. | `README.md` |
+| 9 | Automated testing | **Extended** from 55 to **64 tests** with the drawer hand-off, console-warning and Button regressions | `tests/qa.spec.js`, `tests/button.spec.js` |
+| 10 | Working expectations | Each failure above was diagnosed to root cause (competing focus effects, header/drawer stacking order, a wrong content assertion) rather than retried blindly. No unrelated changes. | this document |
+
+### Verification for this round
+
+```
+npx vite build        -> ✓ built in 3.44s, "seo-files: no sitemap written (VITE_SITE_URL not set)"
+npx playwright test   -> 64 passed (56.7s)
+```
+
+### Known limitations in this round
+
+- The drawer's focus hand-off targets the destination `<h1>`. Every page has exactly one `<h1>`, so
+  this is stable today; a page without a heading would fall back to `<main>` (given `tabindex="-1"`).
+- `Button` treats a disabled link as non-interactive by removing `href`. That is the only way to make
+  an `<a>` genuinely inert without a parent-level click blocker; the visual style is unchanged.

@@ -11,6 +11,10 @@ export default function Header() {
   const location = useLocation()
   const menuButtonRef = useRef(null)
   const drawerRef = useRef(null)
+  // True when the drawer is closing because a link inside it was activated.
+  // In that case focus must go to the destination page, not back to the
+  // trigger (which would also fight the browser's own focus handling).
+  const handoff = useRef(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -19,10 +23,18 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close the mobile menu on navigation
+  // Close the mobile menu on navigation.
+  //
+  // The drawer used to close while focus was still on the link the user had
+  // just activated. Hiding an ancestor of the focused element triggers
+  // "Blocked aria-hidden on an element because its descendant retained focus"
+  // in Chrome, and screen-reader users were left with no cursor. Focus is now
+  // handed to the destination heading *before* the drawer is hidden (see the
+  // effect below), so the drawer is only ever hidden while focus is outside it.
   useEffect(() => {
     setMobileOpen(false)
   }, [location.pathname])
+
 
   // Lock body scroll while the mobile menu is open
   useEffect(() => {
@@ -79,12 +91,45 @@ export default function Header() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [mobileOpen])
 
-  // Restore focus to the trigger once the drawer closes
+  // Single place that decides where focus goes when the drawer closes.
+  //
+  //  - closed by Escape / the close button  -> back to the trigger
+  //  - closed because a link was activated  -> the new page's <h1>
+  //
+  // Doing this in one effect (rather than two competing ones) is what fixes
+  // the "Blocked aria-hidden on an element because its descendant retained
+  // focus" warning: the drawer is never hidden while focus is inside it.
   const wasOpen = useRef(false)
   useEffect(() => {
-    if (wasOpen.current && !mobileOpen) menuButtonRef.current?.focus()
-    wasOpen.current = mobileOpen
-  }, [mobileOpen])
+    if (mobileOpen) {
+      wasOpen.current = true
+      return
+    }
+    if (!wasOpen.current) return
+    wasOpen.current = false
+
+    if (handoff.current) {
+      handoff.current = false
+      const main = document.getElementById('main')
+      const heading = main?.querySelector('h1')
+      const target = heading || main
+      if (!target) return
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+      target.focus({ preventScroll: false })
+      return
+    }
+
+    menuButtonRef.current?.focus()
+  }, [mobileOpen, location.pathname])
+
+  // Called when a link inside the drawer is activated. Focus is moved out of
+  // the drawer synchronously, before React applies aria-hidden to it, because
+  // Chrome blocks aria-hidden on an element whose descendant still has focus.
+  const handleDrawerNavigate = () => {
+    handoff.current = true
+    const active = document.activeElement
+    if (active && drawerRef.current?.contains(active)) active.blur()
+  }
 
   return (
     <>
@@ -200,7 +245,7 @@ export default function Header() {
         role="dialog"
         aria-modal="true"
         aria-label="Mobile navigation"
-        className={`fixed inset-0 z-40 md:hidden ${mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        className={`fixed inset-0 z-[60] md:hidden ${mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
         aria-hidden={!mobileOpen}
       >
         <button
@@ -238,6 +283,7 @@ export default function Header() {
                   <NavLink
                     to={item.to}
                     end={item.to === '/'}
+                    onClick={handleDrawerNavigate}
                     tabIndex={mobileOpen ? 0 : -1}
                     style={{ transitionDelay: mobileOpen ? `${index * 60 + 80}ms` : '0ms' }}
                     className={({ isActive }) =>
@@ -284,7 +330,15 @@ export default function Header() {
           </nav>
 
           <div className="border-t border-navy-100 p-5">
-            <Button to="/contact" variant="primary" size="lg" withArrow className="w-full" tabIndex={mobileOpen ? 0 : -1}>
+            <Button
+              to="/contact"
+              variant="primary"
+              size="lg"
+              withArrow
+              className="w-full"
+              onClick={handleDrawerNavigate}
+              tabIndex={mobileOpen ? 0 : -1}
+            >
               Request a Quote
             </Button>
             <p className="mt-3 text-center text-[0.68rem] leading-relaxed text-charcoal/40">

@@ -278,7 +278,7 @@ export default function Contact() {
                     <h2 className="mt-6 text-[1.5rem] font-bold text-navy-800">Demo confirmation</h2>
                     <p className="mt-3 max-w-md text-[0.92rem] leading-relaxed text-charcoal/70">
                       This is a frontend demonstration. Your details were <strong>not</strong> sent, stored or
-                      emailed anywhere — no backend or email service is connected in this phase of the project.
+                      emailed anywhere. No backend or email service is connected in this phase.
                     </p>
                     <div className="mt-5 w-full max-w-md rounded-xl border border-spark-300/60 bg-spark-100/50 p-4 text-left">
                       <p className="flex items-start gap-2 text-[0.8rem] leading-relaxed text-navy-800">

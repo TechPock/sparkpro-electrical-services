@@ -52,7 +52,7 @@ npm run build
 # preview the production build
 npm run preview
 
-# run the Playwright suite (55 tests) — starts the dev server automatically
+# run the Playwright suite (64 tests) — starts the dev server automatically
 npx playwright install chromium   # once, after npm install
 npm test
 ```
@@ -137,7 +137,7 @@ sparkpro/
 │  ├─ App.jsx                 # Route definitions
 │  ├─ main.jsx                # App entry + BrowserRouter
 │  └─ index.css               # Tailwind layers, design tokens, animations
-├─ tests/                     # Playwright specs (smoke, QA regressions, SEO)
+├─ tests/                     # Playwright specs (smoke, QA regressions, Button, SEO)
 │  ├─ smoke.spec.js           # 11 routes × 4 desktop viewports + 404
 │  ├─ qa.spec.js              # 404 CTAs, demo form, router flags, mobile drawer a11y
 │  └─ seo.spec.js             # Unique titles/descriptions, no placeholder domain
@@ -257,10 +257,11 @@ npx playwright show-report        # open the HTML report
 | Spec | Covers |
 | --- | --- |
 | `tests/smoke.spec.js` | 11 indexable routes × 4 desktop viewports (1280×720, 1366×768, 1440×900, 1920×1080) = 44 tests, plus a 404 catch-all test |
-| `tests/qa.spec.js` | 404 CTA visibility without scrolling, demo form makes no POST and shows one consistent message, no React Router future-flag warnings, mobile drawer is a focus-trapping `role="dialog"` that closes on Escape and restores focus, hero overlay removed, hero CTAs above the fold |
+| `tests/qa.spec.js` | 404 CTA visibility without scrolling, demo form makes no POST and shows one consistent message, no React Router future-flag warnings, mobile drawer is a focus-trapping `role="dialog"` that closes on Escape and restores focus, drawer navigation hands focus to the destination `<h1>` with no Chrome `aria-hidden` warning, hero overlay removed, hero CTAs above the fold |
+| `tests/button.spec.js` | `Button` prop handling: caller `type` preserved, component classes never replaced, no `disabled` leaking onto links, loading state is `disabled` + `aria-busy` and cannot be re-enabled, enabled links still navigate |
 | `tests/seo.spec.js` | Unique title + description per route, no placeholder domain in the markup |
 
-Totals for the current branch: **55 tests, 55 passing.**
+Totals for the current branch: **64 tests, 64 passing.**
 
 Test output is git-ignored (`playwright-report/`, `test-results/`). Run the commands above to
 regenerate it — nothing is committed that needs to be kept in sync with the code.

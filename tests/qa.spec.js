@@ -143,6 +143,89 @@ test.describe('Mobile drawer accessibility (feedback item 6)', () => {
   })
 })
 
+test.describe('Mobile drawer navigation focus handoff (second review item 3)', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('no aria-hidden focus warning and focus leaves the hidden drawer', async ({ page }) => {
+    const blocked = []
+    page.on('console', (msg) => {
+      const text = msg.text()
+      if (/blocked aria-hidden/i.test(text)) blocked.push(text)
+    })
+
+    await page.goto('/')
+    await page.getByRole('button', { name: /open menu/i }).click()
+
+    const drawer = page.locator('#mobile-navigation')
+    await expect(drawer).toHaveAttribute('aria-hidden', 'false')
+
+    const link = drawer
+      .getByRole('navigation', { name: 'Mobile navigation' })
+      .getByRole('link', { name: 'Services' })
+    await link.click()
+
+    await expect(page).toHaveURL(/\/services$/)
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true')
+
+    // Chrome emits "Blocked aria-hidden on an element because its descendant
+    // retained focus." when this handoff is missing.
+    expect(blocked, `console showed: ${blocked.join(' | ')}`).toHaveLength(0)
+
+    // Focus must be outside the drawer, and on something meaningful.
+    const focusState = await page.evaluate(() => {
+      const drawerEl = document.getElementById('mobile-navigation')
+      const active = document.activeElement
+      return {
+        insideDrawer: drawerEl.contains(active),
+        tag: active ? active.tagName.toLowerCase() : null,
+        text: active ? (active.textContent || '').trim().slice(0, 60) : null,
+        isBody: active === document.body,
+      }
+    })
+
+    expect(focusState.insideDrawer).toBe(false)
+    expect(focusState.isBody).toBe(false)
+    expect(focusState.tag).toBe('h1')
+    // The destination heading must be a real, non-empty heading.
+    expect((focusState.text || '').length).toBeGreaterThan(10)
+  })
+
+  test('closing with the close button still returns focus to the trigger', async ({ page }) => {
+    await page.goto('/')
+    const trigger = page.getByRole('button', { name: /open menu/i })
+    await trigger.click()
+
+    // The trigger itself relabels to "Close menu" while open, so target the
+    // drawer's own close control explicitly.
+    const drawer = page.locator('#mobile-navigation')
+    await drawer.locator('button[aria-label="Close menu"]').last().click()
+
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true')
+    await expect(trigger).toBeFocused()
+  })
+
+  test('the drawer Request a Quote link also hands focus to the destination', async ({ page }) => {
+    const blocked = []
+    page.on('console', (msg) => {
+      if (/blocked aria-hidden/i.test(msg.text())) blocked.push(msg.text())
+    })
+
+    await page.goto('/')
+    await page.getByRole('button', { name: /open menu/i }).click()
+    const drawer = page.locator('#mobile-navigation')
+    await drawer.getByRole('link', { name: /request a quote/i }).click()
+
+    await expect(page).toHaveURL(/\/contact$/)
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true')
+    expect(blocked).toHaveLength(0)
+
+    const insideDrawer = await page.evaluate(() =>
+      document.getElementById('mobile-navigation').contains(document.activeElement),
+    )
+    expect(insideDrawer).toBe(false)
+  })
+})
+
 test.describe('Hero hero spacing and overlay removal (earlier feedback round)', () => {
   test('no concept-prototype card overlays the hero image', async ({ page }) => {
     await page.goto('/')

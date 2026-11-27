@@ -22,6 +22,33 @@ const variants = {
   link: 'text-electric-600 hover:text-electric-700 px-0 py-0',
 }
 
+/**
+ * Props that must never be overridable by the caller.
+ *
+ * `{...props}` used to be spread after the computed values, so a caller could
+ * silently re-enable a disabled button (`disabled={false}`) or wipe the
+ * component's own classes (`className="..."`). These are stripped out before
+ * the spread so the component always owns its accessibility state.
+ */
+const RESERVED = [
+  'disabled',
+  'aria-disabled',
+  'aria-busy',
+  'className',
+  'onClick',
+  'href',
+  'to',
+  'target',
+]
+
+function splitProps(props) {
+  const rest = {}
+  for (const key of Object.keys(props)) {
+    if (!RESERVED.includes(key)) rest[key] = props[key]
+  }
+  return rest
+}
+
 export default function Button({
   children,
   to,
@@ -33,9 +60,13 @@ export default function Button({
   disabled = false,
   className = '',
   type = 'button',
+  onClick,
   ...props
 }) {
-  const classes = `${base} ${sizes[size]} ${variants[variant]} ${className}`
+  const isDisabled = Boolean(loading || disabled)
+  const classes = `${base} ${sizes[size]} ${variants[variant]} ${className}`.trim()
+  const forwarded = splitProps(props)
+
   const content = (
     <>
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
@@ -50,28 +81,67 @@ export default function Button({
     </>
   )
 
-  // Links never receive `type` or `disabled` — those are button-only attributes.
-  const isDisabled = loading || disabled
-  const ariaDisabled = isDisabled ? { 'aria-disabled': true } : {}
+  // Links cannot be `disabled`, so a disabled link has to be made non
+  // interactive by hand: it loses its href (no click-through, no hover URL in
+  // the status bar), is taken out of the tab order and swallows activation.
+  if (to || href) {
+    const blockActivation = (event) => {
+      if (isDisabled) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
+      onClick?.(event)
+    }
 
-  if (to) {
-    return (
-      <Link to={to} className={classes} aria-busy={loading || undefined} {...ariaDisabled} {...props}>
-        {content}
-      </Link>
-    )
-  }
+    const shared = {
+      ...forwarded,
+      role: 'link',
+      'aria-disabled': isDisabled || undefined,
+      'aria-busy': loading || undefined,
+      tabIndex: isDisabled ? -1 : forwarded.tabIndex,
+      onClick: blockActivation,
+      onKeyDown: (event) => {
+        if (isDisabled && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      },
+    }
 
-  if (href) {
+    if (to) {
+      return (
+        <Link
+          {...shared}
+          to={isDisabled ? undefined : to}
+          className={`${classes}${isDisabled ? ' cursor-not-allowed' : ''}`}
+        >
+          {content}
+        </Link>
+      )
+    }
+
     return (
-      <a href={href} className={classes} aria-busy={loading || undefined} {...ariaDisabled} {...props}>
+      <a
+        {...shared}
+        href={isDisabled ? undefined : href}
+        className={`${classes}${isDisabled ? ' cursor-not-allowed' : ''}`}
+      >
         {content}
       </a>
     )
   }
 
   return (
-    <button type={type} className={classes} disabled={isDisabled} aria-busy={loading || undefined} {...props}>
+    <button
+      {...forwarded}
+      type={type}
+      className={classes}
+      disabled={isDisabled}
+      aria-disabled={isDisabled || undefined}
+      aria-busy={loading || undefined}
+      onClick={isDisabled ? undefined : onClick}
+    >
       {content}
     </button>
   )
