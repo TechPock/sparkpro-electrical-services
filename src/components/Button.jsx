@@ -23,12 +23,10 @@ const variants = {
 }
 
 /**
- * Props that must never be overridable by the caller.
- *
- * `{...props}` used to be spread after the computed values, so a caller could
- * silently re-enable a disabled button (`disabled={false}`) or wipe the
- * component's own classes (`className="..."`). These are stripped out before
- * the spread so the component always owns its accessibility state.
+ * Props the component owns. They must never be overridden by a caller, because
+ * doing so can re-enable a disabled control or strip its accessibility state.
+ * Everything else (id, title, data-*, aria-label, form attributes, …) is
+ * forwarded to the underlying element as usual.
  */
 const RESERVED = [
   'disabled',
@@ -36,16 +34,24 @@ const RESERVED = [
   'aria-busy',
   'className',
   'onClick',
-  'href',
   'to',
+  'href',
   'target',
+  'role',
+  'tabIndex',
+  // React Router navigation props: a disabled link must not be able to navigate
+  // through a caller-supplied `navigate`/`replace` either.
+  'navigate',
+  'replace',
+  'state',
+  'reloadDocument',
 ]
 
-function splitProps(props) {
+function forwardableProps(props) {
   const rest = {}
-  for (const key of Object.keys(props)) {
+  Object.keys(props).forEach((key) => {
     if (!RESERVED.includes(key)) rest[key] = props[key]
-  }
+  })
   return rest
 }
 
@@ -65,7 +71,7 @@ export default function Button({
 }) {
   const isDisabled = Boolean(loading || disabled)
   const classes = `${base} ${sizes[size]} ${variants[variant]} ${className}`.trim()
-  const forwarded = splitProps(props)
+  const forwarded = forwardableProps(props)
 
   const content = (
     <>
@@ -81,56 +87,59 @@ export default function Button({
     </>
   )
 
-  // Links cannot be `disabled`, so a disabled link has to be made non
-  // interactive by hand: it loses its href (no click-through, no hover URL in
-  // the status bar), is taken out of the tab order and swallows activation.
-  if (to || href) {
-    const blockActivation = (event) => {
-      if (isDisabled) {
-        event.preventDefault()
-        event.stopPropagation()
-        return
-      }
-      onClick?.(event)
-    }
+  /* ---------------------------------------------------------------- links */
 
-    const shared = {
-      ...forwarded,
-      role: 'link',
-      'aria-disabled': isDisabled || undefined,
-      'aria-busy': loading || undefined,
-      tabIndex: isDisabled ? -1 : forwarded.tabIndex,
-      onClick: blockActivation,
-      onKeyDown: (event) => {
-        if (isDisabled && (event.key === 'Enter' || event.key === ' ')) {
+  if (to || href) {
+    // A disabled or loading link has to be made inert by hand: an <a> has no
+    // `disabled` attribute, so the destination is removed entirely and the
+    // element is taken out of the tab order. Without an `href`/`to` there is no
+    // navigation to block in the first place — no mouse, keyboard or
+    // programmatic activation can reach a new route, and a caller `onClick`
+    // only ever fires when the control is interactive.
+    if (isDisabled) {
+      const inertProps = {
+        ...forwarded,
+        role: 'link',
+        'aria-disabled': 'true',
+        'aria-busy': loading || undefined,
+        tabIndex: -1,
+        className: `${classes} cursor-not-allowed`,
+        onClick: (event) => {
           event.preventDefault()
           event.stopPropagation()
-        }
-      },
+        },
+        onKeyDown: (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        },
+      }
+
+      // A disabled control is rendered as a bare <a> with no destination —
+      // never as a react-router <Link>. `<Link to={undefined}>` still emits
+      // `href` to the current route, which would leave a working link behind.
+      return <a {...inertProps}>{content}</a>
     }
 
-    if (to) {
-      return (
-        <Link
-          {...shared}
-          to={isDisabled ? undefined : to}
-          className={`${classes}${isDisabled ? ' cursor-not-allowed' : ''}`}
-        >
-          {content}
-        </Link>
-      )
+    const interactiveProps = {
+      ...forwarded,
+      className: classes,
+      onClick,
     }
 
-    return (
-      <a
-        {...shared}
-        href={isDisabled ? undefined : href}
-        className={`${classes}${isDisabled ? ' cursor-not-allowed' : ''}`}
-      >
+    return href ? (
+      <a {...interactiveProps} href={href}>
         {content}
       </a>
+    ) : (
+      <Link {...interactiveProps} to={to}>
+        {content}
+      </Link>
     )
   }
+
+  /* -------------------------------------------------------------- buttons */
 
   return (
     <button

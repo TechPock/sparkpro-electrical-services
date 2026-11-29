@@ -296,3 +296,50 @@ npx playwright test   -> 64 passed (56.7s)
   this is stable today; a page without a heading would fall back to `<main>` (given `tabindex="-1"`).
 - `Button` treats a disabled link as non-interactive by removing `href`. That is the only way to make
   an `<a>` genuinely inert without a parent-level click blocker; the visual style is unchanged.
+
+---
+
+## 8. Final QA round (SPK-QA-2026-005) — Button regression coverage
+
+Scope: the only code item raised was Button test coverage. No behaviour was changed to make a test
+pass; one real defect surfaced *through* the new tests and was fixed.
+
+### Item 1 — Button regression tests (the only code change)
+
+Added `tests/fixtures/button-harness.html` + `button-harness.jsx`: a **test-only** page that mounts
+`<Button>` with prop combinations the real site never renders (disabled links, loading anchors,
+conflicting props). `vite build` uses `index.html` as its only entry, so this page never reaches
+production — verified: `dist/` contains no harness file and `__buttonClicks` appears in no bundle.
+
+`tests/button.spec.js` grew from 6 to **16 tests**, covering every case in the review:
+
+| Review requirement | Test |
+|---|---|
+| Explicitly disabled native buttons cannot be activated | `#btn-disabled` — mouse click, Enter, Space; click counter stays 0; also asserts it is skipped by Tab |
+| Disabled/loading React Router links and anchors cannot navigate, mouse or keyboard | `#link-disabled`, `#link-loading`, `#anchor-disabled`, `#anchor-loading` — URL unchanged, click counter stays 0 |
+| Caller `onClick` must not run while disabled/loading | the harness `onClick` increments `window.__buttonClicks`; asserted 0 in all of the above |
+| Protected props cannot override the component | `#btn-conflict` (`disabled`, `aria-busy`, `aria-disabled`, `className`), `#link-to-override` (`to`) |
+| Normal attributes still forward | `#attrs` — `id`, `title`, `data-role`, `aria-label` |
+| Working behaviour preserved | `#btn-enabled` (`type="submit"`), `#link-enabled`, `#anchor-enabled` all still work |
+
+**Defect found and fixed while writing these tests:** a disabled router link rendered through
+`<Link to={undefined}>` still emitted `href` to the current route, so the "disabled" link was in fact
+navigable. Disabled controls are now rendered as a bare `<a>` with no destination, never as a
+`<Link>`. `to`/`href`/`navigate`/`replace`/`state`/`reloadDocument` were also added to the reserved
+prop list so a caller cannot supply a destination to a disabled control.
+
+### Item 2 — Sitemap production configuration
+
+Unchanged and correct: no static `public/sitemap.xml`, no placeholder domain, and no sitemap emitted
+when `VITE_SITE_URL` is unset. The approved domain is configured at build time only.
+
+### Verification
+
+```
+npx playwright test   -> 74 passed (59.0s)
+npx vite build        -> ✓ built in 3.40s
+                         seo-files: no sitemap written (VITE_SITE_URL not set)
+```
+
+Phase 1 remains strictly frontend-only: no backend, database, email integration or unrelated change
+was introduced in this round.

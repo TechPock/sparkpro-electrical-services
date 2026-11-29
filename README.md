@@ -52,7 +52,7 @@ npm run build
 # preview the production build
 npm run preview
 
-# run the Playwright suite (64 tests) — starts the dev server automatically
+# run the Playwright suite (74 tests) — starts the dev server automatically
 npx playwright install chromium   # once, after npm install
 npm test
 ```
@@ -138,6 +138,7 @@ sparkpro/
 │  ├─ main.jsx                # App entry + BrowserRouter
 │  └─ index.css               # Tailwind layers, design tokens, animations
 ├─ tests/                     # Playwright specs (smoke, QA regressions, Button, SEO)
+│  └─ fixtures/               # test-only Button harness page (never built)
 │  ├─ smoke.spec.js           # 11 routes × 4 desktop viewports + 404
 │  ├─ qa.spec.js              # 404 CTAs, demo form, router flags, mobile drawer a11y
 │  └─ seo.spec.js             # Unique titles/descriptions, no placeholder domain
@@ -258,10 +259,10 @@ npx playwright show-report        # open the HTML report
 | --- | --- |
 | `tests/smoke.spec.js` | 11 indexable routes × 4 desktop viewports (1280×720, 1366×768, 1440×900, 1920×1080) = 44 tests, plus a 404 catch-all test |
 | `tests/qa.spec.js` | 404 CTA visibility without scrolling, demo form makes no POST and shows one consistent message, no React Router future-flag warnings, mobile drawer is a focus-trapping `role="dialog"` that closes on Escape and restores focus, drawer navigation hands focus to the destination `<h1>` with no Chrome `aria-hidden` warning, hero overlay removed, hero CTAs above the fold |
-| `tests/button.spec.js` | `Button` prop handling: caller `type` preserved, component classes never replaced, no `disabled` leaking onto links, loading state is `disabled` + `aria-busy` and cannot be re-enabled, enabled links still navigate |
+| `tests/button.spec.js` | 16 tests. In the shipped pages: caller `type` preserved, component classes never replaced, enabled links keep their `href`, loading submit is `disabled` + `aria-busy` and cannot be re-enabled. In isolation (via `tests/fixtures/button-harness.html`): disabled and loading native buttons ignore mouse and keyboard and stay out of the tab order; disabled/loading React Router links and plain anchors cannot navigate by mouse or keyboard and never run a caller `onClick`; protected props (`disabled`, `aria-busy`, `className`, `href`, `to`, `navigate`, …) cannot override the component; `id`, `title`, `data-*` and `aria-label` still forward |
 | `tests/seo.spec.js` | Unique title + description per route, no placeholder domain in the markup |
 
-Totals for the current branch: **64 tests, 64 passing.**
+Totals for the current branch: **74 tests, 74 passing.**
 
 Test output is git-ignored (`playwright-report/`, `test-results/`). Run the commands above to
 regenerate it — nothing is committed that needs to be kept in sync with the code.
