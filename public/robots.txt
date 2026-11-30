@@ -1,0 +1,6 @@
+# Concept project prototype — frontend only.
+# sitemap.xml and robots.txt are generated at build time from VITE_SITE_URL
+# (see vite.config.js). When no site URL is configured, no sitemap is emitted
+# and no placeholder domain is ever published.
+User-agent: *
+Allow: /
