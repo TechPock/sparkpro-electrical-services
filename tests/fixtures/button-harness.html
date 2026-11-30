@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Button component harness — test fixture only</title>
+  </head>
+  <body>
+    <!--
+      Test-only fixture. This page is NOT part of the shipped site: `vite build`
+      only uses index.html as an entry, so nothing here reaches production.
+      It exists so the Button component can be mounted with prop combinations
+      (disabled links, loading anchors, conflicting props) that the real pages
+      never render, which is exactly what the QA review asked to cover.
+    -->
+    <div id="root"></div>
+    <script type="module" src="/tests/fixtures/button-harness.jsx"></script>
+  </body>
+</html>
